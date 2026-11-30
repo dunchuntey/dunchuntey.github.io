@@ -29,7 +29,7 @@ $text-color: #b9f0aa;                 // Main body text, and the header navigati
 $brand-color: #b9f0aa;                // Link colour. Also the base for visited links, which
 //                                         minima darkens by 15%.
 $grey-color: #b9f0aa;                 // Muted text: post dates, quote text, small print.
-$grey-color-light: #e1aaf0;           // Thin lines and borders: under the header, above the
+$grey-color-light: #95e87f;           // Thin lines and borders: under the header, above the
 //                                         footer, beside quotes, round code blocks and tables.
 $grey-color-dark: #b9f0aa;            // The site title, footer headings, and the thick bar at
 //                                         the very top of the page.
@@ -56,7 +56,7 @@ pre > code { background-color: transparent; }
 select, input[type="text"], button {
   background-color: #b9f0aa;
   color: #00665A;
-  border: 1px solid #7fe89d;
+  border: 1px solid #95e87f;
   border-radius: 3px;
   padding: 0.2rem 0.5rem;
   font: inherit;
