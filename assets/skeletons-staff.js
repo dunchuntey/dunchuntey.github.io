@@ -391,9 +391,20 @@
     if (!host) {
       build();
     }
+    var kindBox = $("sk-kind");
+    if (kindBox.value !== page.current.state.kind) {
+      kindBox.value = page.current.state.kind;
+      kindBox.dispatchEvent(new Event("change"));
+    }
+    var state = page.current.state;
     var back = $("sk-back");
     clear(back);
-    back.hidden = !origin;
+    back.hidden = false;
+    var title = state.kind;
+    if (state.grouping && state.kind !== "schismatic") {
+      title += ", grouping " + state.grouping;
+    }
+    back.appendChild(make("strong", title + " "));
     if (origin) {
       back.appendChild(button("\u2190 Back to " + origin.state.kind, goBack));
     }

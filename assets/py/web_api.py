@@ -187,12 +187,8 @@ def staff(request):
         places = sk.melody_positions(meta["skeleton"], meta["grouping"], meta["start_fret"])
         line = [index[place] for place in places]
     else:
-        # A pattern is a line from the lowest note to the highest.
-        line, seen = [], set()
-        for i in sorted(range(len(notes)), key=lambda n: (notes[n]["pitch"], n)):
-            if notes[i]["pitch"] not in seen:
-                seen.add(notes[i]["pitch"])
-                line.append(i)
+        # The notes in the order the Notes line prints them: string by string.
+        line = list(range(len(notes)))
     return json.dumps({"notes": notes, "line": line})
 
 
