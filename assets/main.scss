@@ -29,7 +29,7 @@ $text-color: #b9f0aa;                 // Main body text, and the header navigati
 $brand-color: #b9f0aa;                // Link colour. Also the base for visited links, which
 //                                         minima darkens by 15%.
 $grey-color: #b9f0aa;                 // Muted text: post dates, quote text, small print.
-$grey-color-light: #b9f0aa;           // Thin lines and borders: under the header, above the
+$grey-color-light: #e1aaf0;           // Thin lines and borders: under the header, above the
 //                                         footer, beside quotes, round code blocks and tables.
 $grey-color-dark: #b9f0aa;            // The site title, footer headings, and the thick bar at
 //                                         the very top of the page.
@@ -40,9 +40,9 @@ $grey-color-dark: #b9f0aa;            // The site title, footer headings, and th
 html { color-scheme: dark; }
 
 // Links. Minima darkens visited links, which is unreadable on a dark page.
-a:link { color: $brand-color; text-decoration: none; }
+a:link { color: $brand-color; text-decoration: underline dotted; }
 a:visited { color: #b9f0aa; }
-a:hover { color: #b9f0aa; text-decoration: underline; }
+a:hover { color: #e1aaf0; text-decoration: underline; }
 
 // Code and tab output blocks (the skeleton results).
 pre, code {
