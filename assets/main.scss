@@ -62,3 +62,10 @@ select, input[type="text"], button {
   font: inherit;
 }
 button:hover, select:hover { border-color: #b9f0aa; }
+
+// Skeleton tool: staff notation colours (used by assets/skeletons-staff.js).
+:root {
+  --sk-ink: #{$text-color};         // staff lines and notes
+  --sk-sel: #f0beaa;                // selected notes
+  --sk-back: #{$background-color};  // behind the staff
+}

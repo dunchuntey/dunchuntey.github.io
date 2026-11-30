@@ -208,3 +208,35 @@ def voicings(request):
         ]
         for (root, quality), trios in found.items()
     })
+
+
+def compare_list(request):
+    """The pattern as every kind that accepts it, each as a state to open (JSON)."""
+    params = json.loads(request)
+    state = params["state"]
+    _, col = _collections(state, int(params.get("mode", 1)))
+    pattern, start_fret = col.meta["skeleton"], col.meta["start_fret"]
+    options = []
+    for kind in sk.KINDS:
+        if kind in sk.MELODIC:
+            continue
+        groupings = (None,) if kind in sk.NO_GROUPING else sorted(sk.LENGTH_RANGES)
+        seen = set()
+        for grouping in groupings:
+            if not sk.is_curated(pattern, grouping, start_fret, kind):
+                continue
+            frets = sk.PLACERS[kind](pattern, grouping, start_fret)
+            key = tuple(tuple(string) for string in frets)
+            if key in seen:
+                continue
+            seen.add(key)
+            options.append({
+                "kind": kind,
+                "grouping": grouping,
+                "current": kind == state["kind"] and grouping == col.meta["grouping"],
+                "state": dict(
+                    state, kind=kind, skeleton=pattern,
+                    grouping=grouping, start_fret=start_fret,
+                ),
+            })
+    return json.dumps(options)

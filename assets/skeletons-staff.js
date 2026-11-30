@@ -1,30 +1,55 @@
-// Staff notation and playback for the skeleton tool.
-// Needs VexFlow (loaded in skeletons.html) and window.skeletons (skeletons.js).
+// Staff notation, playback, chord naming and the compare view for the skeleton
+// tool. Needs VexFlow (skeletons.html) and window.skeletons (skeletons.js).
+// Colours come from the CSS variables --sk-ink, --sk-sel and --sk-back (main.scss).
 (function () {
   "use strict";
 
-  var DEFAULTS = {
-    ink: "#AAF0BE", selected: "#FFE9A6", back: "#00665A",
-    layout: "guitar", sound: "pluck",
+  var SOUNDS = {
+    tone: { label: "Plain tone", shape: "triangle", partials: [[1, 1]], attack: 0.02, length: 1.6 },
+    sine: { label: "Pure sine", shape: "sine", partials: [[1, 1]], attack: 0.02, length: 1.6 },
+    organ: { label: "Organ", shape: "sine", partials: [[1, 1], [2, 0.6], [3, 0.4], [4, 0.25]], attack: 0.03, length: 2 },
+    bell: { label: "Bell", shape: "sine", partials: [[1, 1], [2.76, 0.5], [5.4, 0.3], [8.93, 0.15]], attack: 0.005, length: 3 },
+    pluck: { label: "Plucked string" },
   };
+  // Chord names by their intervals above the root.
+  var CHORDS = [
+    [" major", [0, 4, 7]], [" minor", [0, 3, 7]], [" diminished", [0, 3, 6]],
+    [" augmented", [0, 4, 8]], ["sus2", [0, 2, 7]], ["sus4", [0, 5, 7]],
+    ["maj7", [0, 4, 7, 11]], ["7", [0, 4, 7, 10]], ["m7", [0, 3, 7, 10]],
+    ["m7b5", [0, 3, 6, 10]], ["dim7", [0, 3, 6, 9]], ["mMaj7", [0, 3, 7, 11]],
+    ["6", [0, 4, 7, 9]], ["m6", [0, 3, 7, 9]], ["add9", [0, 2, 4, 7]],
+    ["madd9", [0, 2, 3, 7]], ["7sus4", [0, 5, 7, 10]],
+    ["9", [0, 2, 4, 7, 10]], ["maj9", [0, 2, 4, 7, 11]], ["m9", [0, 2, 3, 7, 10]],
+  ];
+  var INTERVALS = [
+    "unison", "minor second", "major second", "minor third", "major third",
+    "perfect fourth", "tritone", "perfect fifth", "minor sixth", "major sixth",
+    "minor seventh", "major seventh",
+  ];
+
   var settings = load();
   var data = null;     // {notes, line} of the skeleton on show
   var selected = [];   // numbers of the notes picked by clicking
+  var origin = null;   // where "Back" returns to after opening a comparison
   var audio = null;
-  var box, host, count;
+  var host, status;
 
   function load() {
     var saved = {};
     try {
       saved = JSON.parse(localStorage.getItem("sk-staff") || "{}");
     } catch (error) {}
-    return Object.assign({}, DEFAULTS, saved);
+    return { layout: saved.layout || "guitar", sound: saved.sound || "tone" };
   }
 
   function save() {
     try {
       localStorage.setItem("sk-staff", JSON.stringify(settings));
     } catch (error) {}
+  }
+
+  function $(id) {
+    return document.getElementById(id);
   }
 
   function make(tag, text, props) {
@@ -41,26 +66,25 @@
     }
   }
 
+  function button(label, action) {
+    var element = make("button", label, { type: "button" });
+    element.addEventListener("click", action);
+    return element;
+  }
+
+  // ---- Keep the scroll position ------------------------------------------------
+
+  function keepScroll() {
+    var x = window.scrollX, y = window.scrollY;
+    requestAnimationFrame(function () { window.scrollTo(x, y); });
+  }
+  document.addEventListener("click", keepScroll, true);
+  document.addEventListener("change", keepScroll, true);
+
   // ---- Controls ---------------------------------------------------------------
 
-  function field(label, control) {
-    var row = make("span", "", { className: "sk-field" });
-    row.appendChild(make("span", label + " "));
-    row.appendChild(control);
-    return row;
-  }
-
-  function colour(key, label) {
-    var input = make("input", "", { type: "color", value: settings[key] });
-    input.addEventListener("input", function () {
-      settings[key] = input.value;
-      save();
-      paint();
-    });
-    return field(label, input);
-  }
-
   function choice(key, label, options) {
+    var row = make("span", "", { className: "sk-field" });
     var select = make("select");
     options.forEach(function (option) {
       var item = make("option", option[1]);
@@ -73,47 +97,66 @@
       save();
       draw();
     });
-    return field(label, select);
-  }
-
-  function button(label, action) {
-    var element = make("button", label, { type: "button" });
-    element.addEventListener("click", action);
-    return element;
-  }
-
-  function paint() {
-    host.style.setProperty("--sk-ink", settings.ink);
-    host.style.setProperty("--sk-sel", settings.selected);
-    host.style.setProperty("--sk-back", settings.back);
+    row.appendChild(make("span", label + " "));
+    row.appendChild(select);
+    return row;
   }
 
   function build() {
     document.head.appendChild(make("style", [
-      "#sk-staff { padding: 0.5rem; border-radius: 4px; overflow-x: auto; background: var(--sk-back); }",
-      "#sk-staff svg * { fill: var(--sk-ink); stroke: var(--sk-ink); }",
-      "#sk-staff svg .sk-sel * { fill: var(--sk-sel); stroke: var(--sk-sel); }",
+      "#sk-staff { padding: 0.5rem; border-radius: 4px; overflow-x: auto; background: var(--sk-back, #00665A); }",
+      "#sk-staff svg * { fill: var(--sk-ink, #AAF0BE); stroke: var(--sk-ink, #AAF0BE); }",
+      "#sk-staff svg .sk-sel * { fill: var(--sk-sel, #FFE9A6); stroke: var(--sk-sel, #FFE9A6); }",
       "#sk-staff-box .sk-field { display: inline-block; margin: 0 1rem 0.4rem 0; white-space: nowrap; }",
     ].join("\n")));
-    box = make("div", "", { id: "sk-staff-box" });
-    var play = make("p");
+    var play = $("sk-play");
     play.appendChild(button("Play line", playLine));
     play.appendChild(button("Play selected as chord", function () { playChord(selected); }));
     play.appendChild(button("Clear selection", function () { selected = []; update(); }));
-    count = make("span", "", { className: "sk-hint" });
-    play.appendChild(count);
-    var options = make("p");
-    options.appendChild(choice("layout", "Staff", [["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"]]));
-    options.appendChild(choice("sound", "Sound", [["pluck", "Plucked string"], ["tone", "Plain tone"]]));
-    options.appendChild(colour("ink", "Staff and notes"));
-    options.appendChild(colour("selected", "Selected"));
-    options.appendChild(colour("back", "Background"));
+    status = make("span");
+    play.appendChild(status);
     host = make("div", "", { id: "sk-staff" });
-    box.appendChild(play);
-    box.appendChild(host);
-    box.appendChild(options);
-    document.getElementById("sk-tab").insertAdjacentElement("afterend", box);
-    paint();
+    var options = make("p");
+    options.appendChild(choice("layout", "Staff", [
+      ["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"],
+    ]));
+    options.appendChild(choice("sound", "Sound", Object.keys(SOUNDS).map(function (id) {
+      return [id, SOUNDS[id].label];
+    })));
+    $("sk-staff-box").appendChild(host);
+    $("sk-staff-box").appendChild(options);
+  }
+
+  // ---- Chord name -------------------------------------------------------------
+
+  function chordName(indices) {
+    var notes = indices.map(function (i) { return data.notes[i]; })
+      .sort(function (a, b) { return a.pitch - b.pitch; });
+    var bass = notes[0].pitch % 12;
+    var spell = {};
+    notes.forEach(function (note) {
+      if (!(note.pitch % 12 in spell)) {
+        spell[note.pitch % 12] = note.name;
+      }
+    });
+    var pcs = Object.keys(spell).map(Number);
+    if (pcs.length === 1) {
+      return spell[bass];
+    }
+    if (pcs.length === 2) {
+      var other = pcs.filter(function (pc) { return pc !== bass; })[0];
+      return INTERVALS[(other - bass + 12) % 12] + " (" + spell[bass] + ", " + spell[other] + ")";
+    }
+    var roots = [bass].concat(pcs.filter(function (pc) { return pc !== bass; }));
+    for (var r = 0; r < roots.length; r++) {
+      var rel = pcs.map(function (pc) { return (pc - roots[r] + 12) % 12; })
+        .sort(function (a, b) { return a - b; }).join();
+      var match = CHORDS.filter(function (chord) { return chord[1].join() === rel; })[0];
+      if (match) {
+        return spell[roots[r]] + match[0] + (roots[r] !== bass ? "/" + spell[bass] : "");
+      }
+    }
+    return notes.map(function (note) { return note.name; }).join(" ") + " (no common chord name)";
   }
 
   // ---- Staff ------------------------------------------------------------------
@@ -183,9 +226,11 @@
     if (!data) {
       return;
     }
+    host.style.minHeight = host.offsetHeight + "px";  // the page must not shrink
     clear(host);
     if (typeof Vex === "undefined") {
       host.textContent = "The staff notation library could not load.";
+      host.style.minHeight = "";
       return;
     }
     var VF = Vex.Flow;
@@ -200,11 +245,12 @@
     for (var s = 0; s < systems; s++) {
       drawSystem(VF, ctx, data.line.slice(s * per, (s + 1) * per), s * step, width, concert);
     }
+    host.style.minHeight = "";
   }
 
   function update() {
-    count.textContent = selected.length
-      ? " " + selected.length + " selected"
+    status.textContent = selected.length
+      ? " Chord: " + chordName(selected)
       : " Click notes on the staff to pick a chord.";
     draw();
   }
@@ -235,40 +281,47 @@
     var ctx = context();
     var freq = 440 * Math.pow(2, (pitch - 69) / 12);
     var gain = ctx.createGain();
+    var preset = SOUNDS[settings.sound] || SOUNDS.tone;
     gain.connect(ctx.destination);
-    if (settings.sound === "tone") {
-      var osc = ctx.createOscillator();
-      osc.type = "triangle";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0, when);
-      gain.gain.linearRampToValueAtTime(volume, when + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, when + 1.6);
-      osc.connect(gain);
-      osc.start(when);
-      osc.stop(when + 1.7);
+    if (!preset.partials) {
+      // A plucked string: noise fed round a short loop that smooths it.
+      var rate = ctx.sampleRate;
+      var size = Math.floor(rate * 2.5);
+      var period = Math.max(2, Math.round(rate / freq));
+      var buffer = ctx.createBuffer(1, size, rate);
+      var out = buffer.getChannelData(0);
+      var ring = new Float32Array(period);
+      for (var k = 0; k < period; k++) {
+        ring[k] = Math.random() * 2 - 1;
+      }
+      for (var j = 0, p = 0; j < size; j++) {
+        var next = (p + 1) % period;
+        out[j] = ring[p];
+        ring[p] = 0.498 * (ring[p] + ring[next]);
+        p = next;
+      }
+      var source = ctx.createBufferSource();
+      source.buffer = buffer;
+      gain.gain.value = volume;
+      source.connect(gain);
+      source.start(when);
       return;
     }
-    // A plucked string: a burst of noise fed round a short loop that smooths it.
-    var rate = ctx.sampleRate;
-    var size = Math.floor(rate * 2.5);
-    var period = Math.max(2, Math.round(rate / freq));
-    var buffer = ctx.createBuffer(1, size, rate);
-    var out = buffer.getChannelData(0);
-    var ring = new Float32Array(period);
-    for (var k = 0; k < period; k++) {
-      ring[k] = Math.random() * 2 - 1;
-    }
-    for (var j = 0, p = 0; j < size; j++) {
-      var next = (p + 1) % period;
-      out[j] = ring[p];
-      ring[p] = 0.498 * (ring[p] + ring[next]);
-      p = next;
-    }
-    var source = ctx.createBufferSource();
-    source.buffer = buffer;
-    gain.gain.value = volume;
-    source.connect(gain);
-    source.start(when);
+    var total = preset.partials.reduce(function (sum, part) { return sum + part[1]; }, 0);
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(volume, when + preset.attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + preset.length);
+    preset.partials.forEach(function (part) {
+      var osc = ctx.createOscillator();
+      var level = ctx.createGain();
+      osc.type = preset.shape;
+      osc.frequency.value = freq * part[0];
+      level.gain.value = part[1] / total;
+      osc.connect(level);
+      level.connect(gain);
+      osc.start(when);
+      osc.stop(when + preset.length + 0.1);
+    });
   }
 
   function playLine() {
@@ -291,6 +344,43 @@
     });
   }
 
+  // ---- Opening a comparison, and coming back ------------------------------------
+
+  function open(state, mode) {
+    var page = window.skeletons;
+    var result = JSON.parse(page.api.show(JSON.stringify({ state: state, mode: mode })));
+    if (!result.error) {
+      page.show(result);
+    }
+  }
+
+  function showOptions() {
+    var page = window.skeletons;
+    var slot = $("sk-open");
+    clear(slot);
+    var options = JSON.parse(page.api.compare_list(JSON.stringify({
+      state: page.current.state,
+      mode: page.current.mode,
+    })));
+    var row = make("p", "Open as a skeleton: ");
+    options.forEach(function (option) {
+      var label = option.kind + (option.grouping ? " (grouping " + option.grouping + ")" : "");
+      var item = button(label + (option.current ? " - current" : ""), function () {
+        origin = origin || { state: page.current.state, mode: page.current.mode };
+        open(option.state, 1);
+      });
+      item.disabled = option.current;
+      row.appendChild(item);
+    });
+    slot.appendChild(row);
+  }
+
+  function goBack() {
+    var target = origin;
+    origin = null;
+    open(target.state, target.mode);
+  }
+
   // ---- Hooks ------------------------------------------------------------------
 
   function refresh() {
@@ -298,9 +388,16 @@
     if (!page || !page.current) {
       return;
     }
-    if (!box) {
+    if (!host) {
       build();
     }
+    var back = $("sk-back");
+    clear(back);
+    back.hidden = !origin;
+    if (origin) {
+      back.appendChild(button("\u2190 Back to " + origin.state.kind, goBack));
+    }
+    clear($("sk-open"));
     data = JSON.parse(page.api.staff(JSON.stringify({
       state: page.current.state,
       mode: page.current.mode,
@@ -310,10 +407,11 @@
   }
 
   // A new skeleton or mode puts new text in the tab: that is the cue.
-  new MutationObserver(refresh).observe(
-    document.getElementById("sk-tab"),
-    { childList: true }
-  );
+  new MutationObserver(refresh).observe($("sk-tab"), { childList: true });
+
+  // Our handlers are added first, so they wait for the page's own to finish.
+  $("sk-compare").addEventListener("click", function () { setTimeout(showOptions, 0); });
+  $("sk-generate").addEventListener("click", function () { origin = null; });
 
   // A triad was picked: offer its voicings, and play the first one.
   window.addEventListener("sk-triad", function (event) {
@@ -327,8 +425,8 @@
       adjacent: event.detail.adjacent,
     })));
     var found = all[event.detail.name] || [];
-    var list = document.getElementById("sk-triad-list");
-    var old = document.getElementById("sk-voicings");
+    var list = $("sk-triad-list");
+    var old = $("sk-voicings");
     if (old) {
       list.removeChild(old);
     }

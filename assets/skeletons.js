@@ -14,8 +14,9 @@
   var current = null; // {state, mode} of the skeleton on show
 
   window.skeletons = {
-  get api() { return api; },
-  get current() { return current; },
+    get api() { return api; },
+    get current() { return current; },
+    show: function (result) { render(result); },
   };
 
   function $(id) {
