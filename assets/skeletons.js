@@ -13,6 +13,11 @@
   var kinds = [];
   var current = null; // {state, mode} of the skeleton on show
 
+  window.skeletons = {
+  get api() { return api; },
+  get current() { return current; },
+  };
+
   function $(id) {
     return document.getElementById(id);
   }
@@ -210,6 +215,9 @@
       button.type = "button";
       button.addEventListener("click", function () {
         $("sk-triad-text").textContent = triad.text;
+        window.dispatchEvent(new CustomEvent("sk-triad", {
+          detail: { name: triad.name, adjacent: adjacent },
+        }));
       });
       list.appendChild(button);
     });

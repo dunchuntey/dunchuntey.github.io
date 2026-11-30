@@ -170,3 +170,41 @@ def compare(request):
     _, col = _collections(params["state"], int(params.get("mode", 1)))
     session = types.SimpleNamespace(col=col)
     return json.dumps({"text": _capture(lambda: inv.compare_action(session))})
+
+
+def staff(request):
+    """The notes of the skeleton on show, for the staff and the player (JSON)."""
+    params = json.loads(request)
+    _, col = _collections(params["state"], int(params.get("mode", 1)))
+    notes = [
+        {"pitch": sk.OPEN_PITCHES[string] + fret, "name": col.names[i]}
+        for i, (string, fret) in enumerate(col.data)
+    ]
+    meta = col.meta
+    if meta["kind"] in sk.MELODIC:
+        # A melody is shown and played in its own order, repeats included.
+        index = {place: i for i, place in enumerate(col.data)}
+        places = sk.melody_positions(meta["skeleton"], meta["grouping"], meta["start_fret"])
+        line = [index[place] for place in places]
+    else:
+        # A pattern is a line from the lowest note to the highest.
+        line, seen = [], set()
+        for i in sorted(range(len(notes)), key=lambda n: (notes[n]["pitch"], n)):
+            if notes[i]["pitch"] not in seen:
+                seen.add(notes[i]["pitch"])
+                line.append(i)
+    return json.dumps({"notes": notes, "line": line})
+
+
+def voicings(request):
+    """Each playable triad with its voicings, as lists of note numbers (JSON)."""
+    params = json.loads(request)
+    _, col = _collections(params["state"], int(params.get("mode", 1)))
+    found = inv.find_triads(col, bool(params.get("adjacent")))
+    names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
+    return json.dumps({
+        f"{names[root]} {quality}": [
+            sorted(trio, key=lambda i: inv.pitch_of(col, i)) for trio in trios
+        ]
+        for (root, quality), trios in found.items()
+    })
