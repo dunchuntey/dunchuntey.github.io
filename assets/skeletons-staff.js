@@ -113,6 +113,7 @@
       "#sk-play .sk-field { display: inline-block; margin: 0 0 0.3rem 1rem; white-space: nowrap; }",
       "#sk-chord { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin: 0.3rem 0; min-height: 2.2rem; }",
       "#sk-chord button { margin: 0; }",
+      "#sk-chord span { flex: 1; }",
     ].join("\n")));
     var play = $("sk-play");
     play.appendChild(button("Play line", playLine));
@@ -270,7 +271,7 @@
     status.textContent = selected.length
       ? "Chord: " + chordName(selected)
       : "Click notes on the staff to make a chord.";
-    $("sk-clear").hidden = selected.length === 0;
+    $("sk-clear").style.visibility = selected.length ? "visible" : "hidden";
     draw();
   }
 
