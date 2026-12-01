@@ -107,26 +107,31 @@
       "#sk-staff { padding: 0.5rem; border-radius: 4px; overflow-x: auto; background: var(--sk-back, #00665A); }",
       "#sk-staff svg * { fill: var(--sk-ink, #AAF0BE); stroke: var(--sk-ink, #AAF0BE); }",
       "#sk-staff svg .sk-sel * { fill: var(--sk-sel, #FFE9A6); stroke: var(--sk-sel, #FFE9A6); }",
-      "#sk-staff-box .sk-field { display: inline-block; margin: 0 1rem 0.4rem 0; white-space: nowrap; }",
+      "#sk-staff svg .sk-hit { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }",
+      "#sk-staff svg .sk-hit:hover { fill: rgba(170, 240, 190, 0.18); }",
+      "#sk-play { display: flex; flex-wrap: wrap; align-items: center; }",
+      "#sk-play .sk-field { display: inline-block; margin: 0 0 0.3rem 1rem; white-space: nowrap; }",
+      "#sk-chord { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin: 0.3rem 0; min-height: 2.2rem; }",
+      "#sk-chord button { margin: 0; }",
     ].join("\n")));
     var play = $("sk-play");
     play.appendChild(button("Play line", playLine));
     play.appendChild(button("Stop", stopAll));
     play.appendChild(button("Play chord", function () { playChord(selected); }));
-    play.appendChild(button("Clear selection", function () { selected = []; update(); }));
-    status = make("span");
-    play.appendChild(status);
-    host = make("div", "", { id: "sk-staff" });
-    var options = make("details", "", { className: "sk-more" });
-    options.appendChild(make("summary", "Display"));
-    options.appendChild(choice("layout", "Staff", [
+    play.appendChild(choice("layout", "Staff", [
       ["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"],
     ]));
-    options.appendChild(choice("sound", "Sound", Object.keys(SOUNDS).map(function (id) {
+    play.appendChild(choice("sound", "Sound", Object.keys(SOUNDS).map(function (id) {
       return [id, SOUNDS[id].label];
     })));
+    host = make("div", "", { id: "sk-staff" });
     $("sk-staff-box").appendChild(host);
-    $("sk-staff-box").appendChild(options);
+    var chord = make("p", "", { id: "sk-chord" });
+    status = make("span");
+    chord.appendChild(status);
+    chord.appendChild(button("Clear selection", function () { selected = []; update(); }));
+    chord.lastChild.id = "sk-clear";
+    $("sk-staff-box").insertAdjacentElement("afterend", chord);
   }
 
   // ---- Chord name -------------------------------------------------------------
@@ -216,11 +221,22 @@
       if (!element) {
         return;
       }
-      element.style.cursor = "pointer";
       if (selected.indexOf(item.index) !== -1) {
         element.classList.add("sk-sel");
       }
-      element.addEventListener("click", function () { toggle(item.index); });
+      // An invisible, larger box over the note is what gets clicked.
+      var box = element.getBBox();
+      if (!box.width) {
+        return;
+      }
+      var hit = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      hit.setAttribute("class", "sk-hit");
+      hit.setAttribute("x", box.x - 7);
+      hit.setAttribute("y", box.y - 9);
+      hit.setAttribute("width", box.width + 14);
+      hit.setAttribute("height", box.height + 18);
+      hit.addEventListener("click", function () { toggle(item.index); });
+      element.ownerSVGElement.appendChild(hit);
     });
   }
 
@@ -252,8 +268,9 @@
 
   function update() {
     status.textContent = selected.length
-      ? " Chord: " + chordName(selected)
-      : " Click notes on the staff to make a chord.";
+      ? "Chord: " + chordName(selected)
+      : "Click notes on the staff to make a chord.";
+    $("sk-clear").hidden = selected.length === 0;
     draw();
   }
 

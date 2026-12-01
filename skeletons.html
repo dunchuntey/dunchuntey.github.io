@@ -59,7 +59,8 @@ permalink: /skeletons/
     box-sizing: border-box;
   }
   #skeletons-app .sk-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
-  #skeletons-app .sk-group { background: #004A41; border-radius: 4px; padding: 0.3rem 0.5rem 0 0.5rem; }
+  #skeletons-app .sk-group { padding: 0; }
+  #skeletons-app .sk-group:has(button:not([hidden])) ~ .sk-group { border-left: 1px solid #2E8B7C; padding-left: 0.6rem; }
   #skeletons-app .sk-group:not(:has(button:not([hidden]))) { display: none !important; }
   #skeletons-app pre { overflow-x: auto; font-size: 1rem; line-height: 1.3; padding: 0.75rem; }
   #skeletons-app button { margin: 0 0.3rem 0.3rem 0; cursor: pointer; }
@@ -152,6 +153,7 @@ permalink: /skeletons/
   <div id="sk-output" hidden>
     <p id="sk-back"></p>
     <p id="sk-play"></p>
+    <div id="sk-staff-box"></div>
     <div class="sk-bar">
       <span id="sk-modes" class="sk-group" hidden></span>
       <span class="sk-group">
@@ -162,7 +164,6 @@ permalink: /skeletons/
         <button id="sk-compare" type="button">Compare</button>
       </span>
     </div>
-    <div id="sk-staff-box"></div>
     <pre id="sk-tab"></pre>
     <div id="sk-triad-list"></div>
     <pre id="sk-triad-text"></pre>
