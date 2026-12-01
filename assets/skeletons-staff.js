@@ -268,6 +268,7 @@
 
   // ---- Sound ------------------------------------------------------------------
 
+
   function context() {
     if (!audio) {
       audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -278,18 +279,16 @@
     return audio;
   }
 
-  function sound(pitch, when, volume) {
-    var ctx = context();
-    // Everything plays through one output, so Stop can cut it all at once.
-    var master = null;
+  // Everything plays through one output, so Stop can cut it all at once.
+  var master = null;
 
   function output() {
     var ctx = context();
-      if (!master) {
-        master = ctx.createGain();
-        master.connect(ctx.destination);
-      }
-      return master;
+    if (!master) {
+      master = ctx.createGain();
+      master.connect(ctx.destination);
+    }
+    return master;
   }
 
   function stopAll() {
@@ -298,6 +297,9 @@
       master = null;
     }
   }
+
+  function sound(pitch, when, volume) {
+    var ctx = context();
     var freq = 440 * Math.pow(2, (pitch - 69) / 12);
     var gain = ctx.createGain();
     var preset = SOUNDS[settings.sound] || SOUNDS.tone;
