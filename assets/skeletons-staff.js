@@ -112,7 +112,7 @@
     var play = $("sk-play");
     play.appendChild(button("Play line", playLine));
     play.appendChild(button("Stop", stopAll));
-    play.appendChild(button("Play selected as chord", function () { playChord(selected); }));
+    play.appendChild(button("Play chord", function () { playChord(selected); }));
     play.appendChild(button("Clear selection", function () { selected = []; update(); }));
     status = make("span");
     play.appendChild(status);
@@ -158,7 +158,7 @@
         return spell[roots[r]] + match[0] + (roots[r] !== bass ? "/" + spell[bass] : "");
       }
     }
-    return notes.map(function (note) { return note.name; }).join(" ") + " (no common chord name)";
+    return notes.map(function (note) { return note.name; }).join(" ") + " (chord beyond my scope)";
   }
 
   // ---- Staff ------------------------------------------------------------------
@@ -253,7 +253,7 @@
   function update() {
     status.textContent = selected.length
       ? " Chord: " + chordName(selected)
-      : " Click notes on the staff to pick a chord.";
+      : " Click notes on the staff to make a chord.";
     draw();
   }
 
