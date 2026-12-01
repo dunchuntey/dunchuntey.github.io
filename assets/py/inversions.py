@@ -829,7 +829,7 @@ VARIATIONS = {
     ),
     "zealot": skeleton_variation(
         "zealot",
-        "All notes repeated at fixed interval",
+        "All notes repeated at a fixed interval",
         triads=False,
     ),
     "pietist": skeleton_variation(
