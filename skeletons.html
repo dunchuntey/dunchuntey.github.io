@@ -3,7 +3,7 @@ layout: page
 title: skeletons
 permalink: /skeletons/
 ---
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Texturina:wght@500&family=Uncial+Antiqua&display=swap">
 <style>
   #skeletons-app p { margin: 0.35rem 0; }
   #skeletons-app .sk-panel {
@@ -20,26 +20,28 @@ permalink: /skeletons/
     flex: 1;
     margin: 0;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: center;
-    padding: 0.2rem 0.8rem 0.5rem 0.8rem;
-    background: #004A41;
-    border: 3px double #FFE9A6;
-    border-radius: 6px;
+    gap: 0.3rem;
+    padding: 0.6rem 0.8rem;
+    color: #2B1F17;
+    background: linear-gradient(#F1E7CF, #E6D8B8);
+    border: 1px solid #8A6A3A;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 4px #F1E7CF, inset 0 0 0 5px #8A6A3A;
     cursor: pointer;
   }
-  #skeletons-app #sk-generate:hover { background: #00574C; border-color: #AAF0BE; }
-  #skeletons-app .sk-initial {
-    font-family: "UnifrakturMaguntia", "Old English Text MT", "Luminari", serif;
-    font-size: 5.5rem;
-    line-height: 0.9;
-    color: #FFE9A6;
-    text-shadow: 2px 2px 0 #00251F;
-  }
+  #skeletons-app #sk-generate:hover { background: linear-gradient(#F7EFDB, #EDE0C2); border-color: #8A6A3A; }
+  #skeletons-app .sk-initial { width: 6.5rem; height: 6.5rem; flex: none; overflow: visible; }
   #skeletons-app .sk-rest {
-    font-family: "UnifrakturMaguntia", "Old English Text MT", "Luminari", serif;
-    font-size: 2rem;
-    color: #AAF0BE;
+    font-family: "Texturina", "Grenze Gotisch", "Old English Text MT", serif;
+    font-weight: 500;
+    font-size: 2.4rem;
+    color: #2B1F17;
+    text-decoration: underline;
+    text-decoration-color: #B3342B;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
   #skeletons-app .sk-options { margin: 0.2rem 0 0.6rem 0; }
   #skeletons-app .sk-options summary { cursor: pointer; color: #7CC9A0; font-size: 0.9rem; }
@@ -68,8 +70,8 @@ permalink: /skeletons/
   #skeletons-app [hidden] { display: none !important; }
   @media (max-width: 640px) {
     #skeletons-app .sk-panel { grid-template-columns: 1fr; }
-    #skeletons-app .sk-initial { font-size: 4rem; }
-    #skeletons-app .sk-rest { font-size: 1.6rem; }
+    #skeletons-app .sk-initial { width: 5rem; height: 5rem; }
+    #skeletons-app .sk-rest { font-size: 1.9rem; }
   }
 </style>
 
@@ -86,7 +88,28 @@ permalink: /skeletons/
       </div>
       <div class="sk-box sk-go">
         <button id="sk-generate" type="button" aria-label="Generate">
-          <span class="sk-initial">G</span><span class="sk-rest">enerate</span>
+          <svg class="sk-initial" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <pattern id="sk-dots" width="6" height="6" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r="0.7" fill="#E9E2CF"/>
+              </pattern>
+              <g id="sk-burst">
+                <circle r="3.2" fill="#C99A2E" stroke="#6B4A12" stroke-width="0.6"/>
+                <path d="M0-5V-8M0 5V8M-5 0H-8M5 0H8M-3.5-3.5L-6-6M3.5-3.5L6-6M-3.5 3.5L-6 6M3.5 3.5L6 6" stroke="#6B4A12" stroke-width="0.8" stroke-linecap="round"/>
+              </g>
+            </defs>
+            <rect x="14" y="14" width="72" height="72" fill="#C99A2E" stroke="#6B4A12" stroke-width="1.5"/>
+            <rect x="22" y="22" width="56" height="56" fill="#27408B"/>
+            <rect x="22" y="22" width="56" height="56" fill="url(#sk-dots)"/>
+            <path d="M14 30C2 24 4 6 24 4C34 3 40 10 36 16C30 10 20 12 22 22Z" fill="#2E6B3A" stroke="#173D20" stroke-width="0.8"/>
+            <path d="M86 70C98 76 96 94 76 96C66 97 60 90 64 84C70 90 80 88 78 78Z" fill="#2E6B3A" stroke="#173D20" stroke-width="0.8"/>
+            <circle cx="30" cy="12" r="3" fill="#D9506A"/>
+            <circle cx="70" cy="88" r="3" fill="#D9506A"/>
+            <text x="50" y="68" text-anchor="middle" font-size="58" fill="#D9506A" stroke="#F3E3C8" stroke-width="1.4" paint-order="stroke" style="font-family: 'Uncial Antiqua', 'Luminari', serif">G</text>
+            <use href="#sk-burst" transform="translate(92 12)"/>
+            <use href="#sk-burst" transform="translate(8 92)"/>
+          </svg>
+          <span class="sk-rest">enerate</span>
         </button>
       </div>
     </div>
