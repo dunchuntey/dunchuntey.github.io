@@ -3,22 +3,38 @@ layout: page
 title: skeletons
 permalink: /skeletons/
 ---
-
-
 <style>
-  #skeletons-app .sk-row { margin: 0.5rem 0; }
-  #skeletons-app label { display: inline-block; width: 9rem; }
+  #skeletons-app p { margin: 0.35rem 0; }
+  #skeletons-app .sk-panel {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+  #skeletons-app .sk-box { border: 1px solid #2E8B7C; border-radius: 4px; padding: 0.5rem 0.7rem; }
+  #skeletons-app .sk-name, #skeletons-app summary { font-weight: bold; cursor: pointer; }
+  #skeletons-app .sk-name { display: block; margin-bottom: 0.4rem; cursor: default; }
+  #skeletons-app #sk-kind { width: 100%; }
+  #skeletons-app .sk-row { margin: 0.3rem 0; }
+  #skeletons-app label { display: inline-block; width: 7.5rem; font-size: 0.9rem; }
   #skeletons-app .sk-row select,
   #skeletons-app .sk-row input[type="text"] {
-    width: 8rem;
+    width: 6.5rem;
     box-sizing: border-box;
   }
-  #skeletons-app pre { overflow-x: auto; font-size: 1rem; line-height: 1.3; padding: 0.75rem; }  #skeletons-app button { margin: 0 0.3rem 0.3rem 0; cursor: pointer; }
+  #skeletons-app .sk-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
+  #skeletons-app .sk-group { background: #004A41; border-radius: 4px; padding: 0.3rem 0.5rem 0 0.5rem; }
+  #skeletons-app .sk-group:not(:has(button:not([hidden]))) { display: none !important; }
+  #skeletons-app pre { overflow-x: auto; font-size: 1rem; line-height: 1.3; padding: 0.75rem; }
+  #skeletons-app button { margin: 0 0.3rem 0.3rem 0; cursor: pointer; }
   #skeletons-app button.sk-on { font-weight: bold; text-decoration: underline; }
-  #skeletons-app .sk-error { color: #e1aaf0; }
-  #skeletons-app .sk-hint { color: #aaf0be; font-size: 0.85rem; }
+  #skeletons-app .sk-error { color: #FF9E9E; }
+  #skeletons-app .sk-hint { color: #7CC9A0; font-size: 0.85rem; }
   #skeletons-app pre:empty { display: none !important; }
   #skeletons-app [hidden] { display: none !important; }
+  @media (max-width: 640px) {
+    #skeletons-app .sk-panel { grid-template-columns: 1fr; }
+  }
 </style>
 
 <div id="skeletons-app" data-py="{{ '/assets/py/' | relative_url }}">
@@ -26,54 +42,69 @@ permalink: /skeletons/
   <noscript><p>This tool needs JavaScript.</p></noscript>
 
   <div id="sk-controls" hidden>
-    <div class="sk-row">
-      <label for="sk-kind">Kind</label>
-      <select id="sk-kind"></select>
-    </div>
-    <p id="sk-description" class="sk-hint"></p>
+    <div class="sk-panel">
+      <div class="sk-box">
+        <span class="sk-name">Kind</span>
+        <select id="sk-kind"></select>
+        <p id="sk-description" class="sk-hint"></p>
+      </div>
 
-    <div class="sk-row" id="sk-row-fret">
-      <label for="sk-fret">Start fret</label>
-      <select id="sk-fret"></select>
+      <div class="sk-box">
+        <details>
+          <summary>Options</summary>
+          <div class="sk-row" id="sk-row-fret">
+            <label for="sk-fret">Start fret</label>
+            <select id="sk-fret"></select>
+          </div>
+          <div class="sk-row" id="sk-row-grouping">
+            <label for="sk-grouping">String grouping</label>
+            <select id="sk-grouping"></select>
+          </div>
+          <div class="sk-row" id="sk-row-length">
+            <label for="sk-length">Length</label>
+            <input id="sk-length" type="text" size="4" placeholder="random">
+            <span id="sk-length-hint" class="sk-hint"></span>
+          </div>
+          <div class="sk-row" id="sk-row-string">
+            <label for="sk-string">Start string</label>
+            <select id="sk-string"></select>
+          </div>
+          <div class="sk-row" id="sk-row-interval">
+            <label for="sk-interval">Largest step</label>
+            <input id="sk-interval" type="text" size="4" placeholder="4">
+            <span class="sk-hint">(semitones, 1 to 12)</span>
+          </div>
+        </details>
+      </div>
+
+      <div class="sk-box">
+        <span class="sk-name">Generate</span>
+        <div class="sk-row">
+          <label for="sk-shflat">Note names</label>
+          <select id="sk-shflat"></select>
+        </div>
+        <button id="sk-generate" type="button">Generate</button>
+      </div>
     </div>
-    <div class="sk-row" id="sk-row-grouping">
-      <label for="sk-grouping">String grouping</label>
-      <select id="sk-grouping"></select>
-    </div>
-    <div class="sk-row" id="sk-row-length">
-      <label for="sk-length">Length</label>
-      <input id="sk-length" type="text" size="4" placeholder="random">
-      <span id="sk-length-hint" class="sk-hint"></span>
-    </div>
-    <div class="sk-row" id="sk-row-string">
-      <label for="sk-string">Start string</label>
-      <select id="sk-string"></select>
-    </div>
-    <div class="sk-row" id="sk-row-interval">
-      <label for="sk-interval">Largest step</label>
-      <input id="sk-interval" type="text" size="4" placeholder="4">
-      <span class="sk-hint">(semitones, 1 to 12)</span>
-    </div>
-    <div class="sk-row">
-      <label for="sk-shflat">Note names</label>
-      <select id="sk-shflat"></select>
-    </div>
-    <p><button id="sk-generate" type="button">Generate</button></p>
   </div>
 
   <p id="sk-message" class="sk-error" hidden></p>
 
   <div id="sk-output" hidden>
-    <p id="sk-back" hidden></p>
-    <pre id="sk-tab"></pre>
+    <p id="sk-back"></p>
     <p id="sk-play"></p>
-    <p id="sk-modes" hidden></p>
-    <p>
-      <button id="sk-triads-simple" type="button">Triads (adjacent strings)</button>
-      <button id="sk-triads-full" type="button">Triads (any strings)</button>
-      <button id="sk-compare" type="button">Compare with others</button>
-    </p>
+    <div class="sk-bar">
+      <span id="sk-modes" class="sk-group" hidden></span>
+      <span class="sk-group">
+        <button id="sk-triads-simple" type="button">Triads (adjacent strings)</button>
+        <button id="sk-triads-full" type="button">Triads (any strings)</button>
+      </span>
+      <span class="sk-group">
+        <button id="sk-compare" type="button">Compare with others</button>
+      </span>
+    </div>
     <div id="sk-staff-box"></div>
+    <pre id="sk-tab"></pre>
     <div id="sk-triad-list"></div>
     <pre id="sk-triad-text"></pre>
     <div id="sk-open"></div>

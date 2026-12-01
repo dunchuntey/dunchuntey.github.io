@@ -117,7 +117,8 @@
     status = make("span");
     play.appendChild(status);
     host = make("div", "", { id: "sk-staff" });
-    var options = make("p");
+    var options = make("details", "", { className: "sk-more" });
+    options.appendChild(make("summary", "Display"));
     options.appendChild(choice("layout", "Staff", [
       ["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"],
     ]));
@@ -421,10 +422,7 @@
     var back = $("sk-back");
     clear(back);
     back.hidden = false;
-    var title = state.kind;
-    if (state.grouping && state.kind !== "schismatic") {
-      title += ", grouping " + state.grouping;
-    }
+    var title = state.kind.charAt(0).toUpperCase() + state.kind.slice(1);
     back.appendChild(make("strong", title + " "));
     if (origin) {
       back.appendChild(button("\u2190 Back to " + origin.state.kind, goBack));
