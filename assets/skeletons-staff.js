@@ -111,6 +111,7 @@
     ].join("\n")));
     var play = $("sk-play");
     play.appendChild(button("Play line", playLine));
+    play.appendChild(button("Stop", stopAll));
     play.appendChild(button("Play selected as chord", function () { playChord(selected); }));
     play.appendChild(button("Clear selection", function () { selected = []; update(); }));
     status = make("span");
@@ -279,10 +280,28 @@
 
   function sound(pitch, when, volume) {
     var ctx = context();
+    // Everything plays through one output, so Stop can cut it all at once.
+    var master = null;
+
+  function output() {
+    var ctx = context();
+      if (!master) {
+        master = ctx.createGain();
+        master.connect(ctx.destination);
+      }
+      return master;
+  }
+
+  function stopAll() {
+    if (master) {
+      master.disconnect();
+      master = null;
+    }
+  }
     var freq = 440 * Math.pow(2, (pitch - 69) / 12);
     var gain = ctx.createGain();
     var preset = SOUNDS[settings.sound] || SOUNDS.tone;
-    gain.connect(ctx.destination);
+    gain.connect(output());
     if (!preset.partials) {
       // A plucked string: noise fed round a short loop that smooths it.
       var rate = ctx.sampleRate;
