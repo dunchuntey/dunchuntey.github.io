@@ -3,6 +3,7 @@ layout: page
 title: skeletons
 permalink: /skeletons/
 ---
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap">
 <style>
   #skeletons-app p { margin: 0.35rem 0; }
   #skeletons-app .sk-panel {
@@ -18,10 +19,27 @@ permalink: /skeletons/
   #skeletons-app #sk-generate {
     flex: 1;
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: bold;
-    border-width: 2px;
-    border-radius: 4px;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    padding: 0.2rem 0.8rem 0.5rem 0.8rem;
+    background: #004A41;
+    border: 3px double #FFE9A6;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  #skeletons-app #sk-generate:hover { background: #00574C; border-color: #AAF0BE; }
+  #skeletons-app .sk-initial {
+    font-family: "UnifrakturMaguntia", "Old English Text MT", "Luminari", serif;
+    font-size: 5.5rem;
+    line-height: 0.9;
+    color: #FFE9A6;
+    text-shadow: 2px 2px 0 #00251F;
+  }
+  #skeletons-app .sk-rest {
+    font-family: "UnifrakturMaguntia", "Old English Text MT", "Luminari", serif;
+    font-size: 2rem;
+    color: #AAF0BE;
   }
   #skeletons-app .sk-options { margin: 0.2rem 0 0.6rem 0; }
   #skeletons-app .sk-options summary { cursor: pointer; color: #7CC9A0; font-size: 0.9rem; }
@@ -50,7 +68,8 @@ permalink: /skeletons/
   #skeletons-app [hidden] { display: none !important; }
   @media (max-width: 640px) {
     #skeletons-app .sk-panel { grid-template-columns: 1fr; }
-    #skeletons-app #sk-generate { padding: 0.7rem; }
+    #skeletons-app .sk-initial { font-size: 4rem; }
+    #skeletons-app .sk-rest { font-size: 1.6rem; }
   }
 </style>
 
@@ -66,7 +85,9 @@ permalink: /skeletons/
         <p id="sk-description" class="sk-hint"></p>
       </div>
       <div class="sk-box sk-go">
-        <button id="sk-generate" type="button">Generate</button>
+        <button id="sk-generate" type="button" aria-label="Generate">
+          <span class="sk-initial">G</span><span class="sk-rest">enerate</span>
+        </button>
       </div>
     </div>
 
