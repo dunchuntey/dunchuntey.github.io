@@ -7,15 +7,31 @@ permalink: /skeletons/
   #skeletons-app p { margin: 0.35rem 0; }
   #skeletons-app .sk-panel {
     display: grid;
-    grid-template-columns: 1fr 1.5fr 1fr;
+    grid-template-columns: 2fr 1fr;
     gap: 0.6rem;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.3rem;
   }
   #skeletons-app .sk-box { border: 1px solid #2E8B7C; border-radius: 4px; padding: 0.5rem 0.7rem; }
-  #skeletons-app .sk-name, #skeletons-app summary { font-weight: bold; cursor: pointer; }
-  #skeletons-app .sk-name { display: block; margin-bottom: 0.4rem; cursor: default; }
+  #skeletons-app .sk-name { display: block; font-weight: bold; margin-bottom: 0.4rem; }
   #skeletons-app #sk-kind { width: 100%; }
-  #skeletons-app .sk-row { margin: 0.3rem 0; }
+  #skeletons-app .sk-go { display: flex; padding: 0; border: 0; }
+  #skeletons-app #sk-generate {
+    flex: 1;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: bold;
+    border-width: 2px;
+    border-radius: 4px;
+  }
+  #skeletons-app .sk-options { margin: 0.2rem 0 0.6rem 0; }
+  #skeletons-app .sk-options summary { cursor: pointer; color: #7CC9A0; font-size: 0.9rem; }
+  #skeletons-app .sk-options-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 0.2rem 1rem;
+    margin-top: 0.4rem;
+  }
+  #skeletons-app .sk-row { margin: 0.2rem 0; }
   #skeletons-app label { display: inline-block; width: 7.5rem; font-size: 0.9rem; }
   #skeletons-app .sk-row select,
   #skeletons-app .sk-row input[type="text"] {
@@ -34,6 +50,7 @@ permalink: /skeletons/
   #skeletons-app [hidden] { display: none !important; }
   @media (max-width: 640px) {
     #skeletons-app .sk-panel { grid-template-columns: 1fr; }
+    #skeletons-app #sk-generate { padding: 0.7rem; }
   }
 </style>
 
@@ -48,44 +65,42 @@ permalink: /skeletons/
         <select id="sk-kind"></select>
         <p id="sk-description" class="sk-hint"></p>
       </div>
-
-      <div class="sk-box">
-        <details>
-          <summary>Options</summary>
-          <div class="sk-row" id="sk-row-fret">
-            <label for="sk-fret">Start fret</label>
-            <select id="sk-fret"></select>
-          </div>
-          <div class="sk-row" id="sk-row-grouping">
-            <label for="sk-grouping">String grouping</label>
-            <select id="sk-grouping"></select>
-          </div>
-          <div class="sk-row" id="sk-row-length">
-            <label for="sk-length">Length</label>
-            <input id="sk-length" type="text" size="4" placeholder="random">
-            <span id="sk-length-hint" class="sk-hint"></span>
-          </div>
-          <div class="sk-row" id="sk-row-string">
-            <label for="sk-string">Start string</label>
-            <select id="sk-string"></select>
-          </div>
-          <div class="sk-row" id="sk-row-interval">
-            <label for="sk-interval">Largest step</label>
-            <input id="sk-interval" type="text" size="4" placeholder="4">
-            <span class="sk-hint">(semitones, 1 to 12)</span>
-          </div>
-        </details>
+      <div class="sk-box sk-go">
+        <button id="sk-generate" type="button">Generate</button>
       </div>
+    </div>
 
-      <div class="sk-box">
-        <span class="sk-name">Generate</span>
+    <details class="sk-options">
+      <summary>Options (all random by default)</summary>
+      <div class="sk-options-body">
+        <div class="sk-row" id="sk-row-fret">
+          <label for="sk-fret">Start fret</label>
+          <select id="sk-fret"></select>
+        </div>
+        <div class="sk-row" id="sk-row-grouping">
+          <label for="sk-grouping">String grouping</label>
+          <select id="sk-grouping"></select>
+        </div>
+        <div class="sk-row" id="sk-row-length">
+          <label for="sk-length">Length</label>
+          <input id="sk-length" type="text" size="4" placeholder="random">
+          <span id="sk-length-hint" class="sk-hint"></span>
+        </div>
+        <div class="sk-row" id="sk-row-string">
+          <label for="sk-string">Start string</label>
+          <select id="sk-string"></select>
+        </div>
+        <div class="sk-row" id="sk-row-interval">
+          <label for="sk-interval">Largest step</label>
+          <input id="sk-interval" type="text" size="4" placeholder="4">
+          <span class="sk-hint">(semitones, 1 to 12)</span>
+        </div>
         <div class="sk-row">
           <label for="sk-shflat">Note names</label>
           <select id="sk-shflat"></select>
         </div>
-        <button id="sk-generate" type="button">Generate</button>
       </div>
-    </div>
+    </details>
   </div>
 
   <p id="sk-message" class="sk-error" hidden></p>
