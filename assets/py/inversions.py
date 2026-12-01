@@ -819,25 +819,25 @@ def skeleton_variation(
 # the program's main focus, come first.
 VARIATIONS = {
     "reprobate": skeleton_variation(
-        "reprobate", "Pattern-bound skeleton: modes and inversion"
+        "reprobate", "Raw repetition of a physical pattern"
     ),
     "flagellant": skeleton_variation(
-        "flagellant", "Interval-preserving skeleton: modes and inversion"
+        "flagellant", "Physical pattern with correction of intervallic abberations"
     ),
     "penitent": skeleton_variation(
-        "penitent", "Last-note-chained skeleton: modes and inversion"
+        "penitent", "Conjunct combination of the pattern with itself"
     ),
     "zealot": skeleton_variation(
         "zealot",
-        "One-string skeleton repeated at fourths: modes and inversion",
+        "All notes repeated at fixed interval",
         triads=False,
     ),
     "pietist": skeleton_variation(
-        "pietist", "Stepwise skeleton across all strings: inversion", modes=False
+        "pietist", "Proceed in steps and half-steps", modes=False
     ),
     "schismatic": skeleton_variation(
         "schismatic",
-        "Non-linear melody: each note within a set interval of the last",
+        "Proceed and retreat in steps and half-steps",
         modes=False,
         triads=False,
         compare=False,

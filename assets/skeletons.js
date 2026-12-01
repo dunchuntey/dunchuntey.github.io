@@ -54,7 +54,7 @@
   // ---- Python ---------------------------------------------------------------
 
   async function loadPython() {
-    setStatus("Loading Python (about 10 MB the first time, then it is cached)...");
+    setStatus("Loading Python (about 10 MB the first time, then cached)...");
     var pyodide = await loadPyodide();
     var base = app.dataset.py;
     for (var name of PY_FILES) {
