@@ -31,6 +31,7 @@
   var data = null;     // {notes, line} of the skeleton on show
   var selected = [];   // numbers of the notes picked by clicking
   var origin = null;   // where "Back" returns to after opening a comparison
+  var plan = null;     // after "Reorder from here": the voicing to use for each triad
   var audio = null;
   var host, status, watcher;
   var tabText = "";   // the tab as the program printed it
@@ -531,6 +532,7 @@
       state: page.current.state,
       mode: page.current.mode,
     })));
+    plan = null;
     selected = [];
     update();
   }
@@ -548,8 +550,19 @@
   // Our handlers are added first, so they wait for the page's own to finish.
   $("sk-compare").addEventListener("click", function () { setTimeout(showOptions, 0); });
   $("sk-generate").addEventListener("click", function () { origin = null; });
+  ["sk-triads-simple", "sk-triads-full", "sk-compare"].forEach(function (id) {
+    $(id).addEventListener("click", function () {
+      if (id !== "sk-compare") {
+        plan = null;
+      }
+      var stale = $("sk-voicings");
+      if (stale) {
+        stale.remove();
+      }
+    });
+  });
 
-  // A triad was picked: offer its voicings, and play the first one.
+  // A triad was picked: offer its voicings, and play the planned (or first) one.
   window.addEventListener("sk-triad", function (event) {
     var page = window.skeletons;
     if (!data || !page || !page.current) {
@@ -570,42 +583,52 @@
     Array.prototype.forEach.call(list.children, function (item) {
       item.classList.toggle("sk-on", item.textContent === event.detail.name);
     });
-    var chosen = found.length ? found[0] : null;
+    var start = plan && plan[event.detail.name] < found.length ? plan[event.detail.name] : 0;
+    var chosen = found.length ? found[start] : null;
+    var numbers = [];
     var row = make("p", "Voicing: ", { id: "sk-voicings" });
 
-    function choose(voicing) {
-      chosen = voicing;
-      selected = voicing.slice();
+    function choose(n) {
+      chosen = found[n];
+      selected = chosen.slice();
+      numbers.forEach(function (item, k) {
+        item.classList.toggle("sk-on", k === n);
+      });
       update();
       playChord(selected);
     }
 
     found.forEach(function (voicing, n) {
-      row.appendChild(button(String(n + 1), function () { choose(voicing); }));
+      var item = button(String(n + 1), function () { choose(n); });
+      numbers.push(item);
+      row.appendChild(item);
     });
     if (found.length) {
       row.appendChild(button("Reorder from here", function () {
         request.name = event.detail.name;
         request.voicing = chosen;
         var order = JSON.parse(page.api.triad_order(JSON.stringify(request)));
+        plan = {};
+        order.forEach(function (item) {
+          plan[item.name] = item.voicing;
+        });
         var byName = {};
         Array.prototype.forEach.call(list.children, function (item) {
           byName[item.textContent] = item;
         });
-        order.forEach(function (name) {
-          if (byName[name]) {
-            list.appendChild(byName[name]);
+        order.forEach(function (item) {
+          if (byName[item.name]) {
+            list.appendChild(byName[item.name]);
           }
         });
       }));
       row.appendChild(button("Reset order", function () {
-        row.remove();
         $(event.detail.adjacent ? "sk-triads-simple" : "sk-triads-full").click();
       }));
     }
     list.insertAdjacentElement("afterend", row);
     if (found.length) {
-      choose(found[0]);
+      choose(start);
     }
   });
 })();

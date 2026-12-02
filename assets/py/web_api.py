@@ -294,19 +294,21 @@ def compare_list(request):
     return json.dumps(options)
 
 def triad_order(request):
-    """The triads as a chain that starts at a chosen voicing: each next triad is
-    the one whose nearest voicing needs the fewest semitones moved (JSON names)."""
+    """The triads as a chain that starts at a chosen voicing. Each next triad is
+    the one with the voicing that moves the fewest semitones from the one before,
+    and that voicing is the one to use for it (JSON: name and voicing number)."""
     import itertools
     params = json.loads(request)
     _, col = _collections(params["state"], int(params.get("mode", 1)))
     found = inv.find_triads(col, bool(params.get("adjacent")))
     names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
-    pitches = {
-        f"{names[root]} {quality}": [
-            sorted(inv.pitch_of(col, i) for i in trio) for trio in trios
-        ]
+    voicings = {
+        f"{names[root]} {quality}": [list(trio) for trio in trios]
         for (root, quality), trios in found.items()
     }
+
+    def pitches(trio):
+        return sorted(inv.pitch_of(col, i) for i in trio)
 
     def move(a, b):
         return min(
@@ -314,15 +316,21 @@ def triad_order(request):
             for order in itertools.permutations(b)
         )
 
-    chain = [params["name"]]
-    current = sorted(inv.pitch_of(col, i) for i in params["voicing"])
-    remaining = [name for name in pitches if name != params["name"]]
+    start = params["name"]
+    chosen = set(params["voicing"])
+    first = next((k for k, trio in enumerate(voicings[start]) if set(trio) == chosen), 0)
+    chain = [{"name": start, "voicing": first}]
+    current = pitches(voicings[start][first])
+    remaining = [name for name in voicings if name != start]
     while remaining:
-        best = min(
-            remaining,
-            key=lambda name: (min(move(current, v) for v in pitches[name]), name),
-        )
-        current = min((move(current, v), v) for v in pitches[best])[1]
-        remaining.remove(best)
-        chain.append(best)
+        best = None
+        for name in remaining:
+            for k, trio in enumerate(voicings[name]):
+                key = (move(current, pitches(trio)), name, k)
+                if best is None or key < best:
+                    best = key
+        _, name, k = best
+        remaining.remove(name)
+        current = pitches(voicings[name][k])
+        chain.append({"name": name, "voicing": k})
     return json.dumps(chain)
