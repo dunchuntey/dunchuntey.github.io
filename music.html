@@ -66,3 +66,16 @@ permalink: /music/
   <iframe style="border: 0; width: 350px; height: 522px;" src="https://bandcamp.com/EmbeddedPlayer/album=4146898690/size=large/bgcol=00665A/linkcol=AAF0BE/transparent=true/" seamless><a href="https://louislaws.bandcamp.com/album/other">other by louis laws</a></iframe>
 
 </div>
+
+<script>
+  // Keep each player as tall as its width needs (square cover + 92px of controls).
+  (function () {
+    function fit() {
+      document.querySelectorAll(".music-grid iframe").forEach(function (frame) {
+        frame.style.setProperty("height", (frame.offsetWidth + 92) + "px", "important");
+      });
+    }
+    window.addEventListener("load", fit);
+    window.addEventListener("resize", fit);
+  })();
+</script>

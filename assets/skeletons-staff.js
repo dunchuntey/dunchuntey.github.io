@@ -270,7 +270,7 @@
       per = data.line.length;
       width = per * 34 + 110;
     }
-    var step = concert ? 200 : 110;
+    var step = concert ? (window.innerWidth < 700 ? 175 : 200) : 110;
     var systems = Math.ceil(data.line.length / per);
     var renderer = new VF.Renderer(host, VF.Renderer.Backends.SVG);
     renderer.resize(width, systems * step + 20);
