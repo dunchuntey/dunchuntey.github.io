@@ -203,7 +203,12 @@ def staff(request):
     params = json.loads(request)
     _, col = _collections(params["state"], int(params.get("mode", 1)))
     notes = [
-        {"pitch": sk.OPEN_PITCHES[string] + fret, "name": col.names[i]}
+        {
+            "pitch": sk.OPEN_PITCHES[string] + fret,
+            "name": col.names[i],
+            "string": string,
+            "fret": fret,
+        }
         for i, (string, fret) in enumerate(col.data)
     ]
     meta = col.meta

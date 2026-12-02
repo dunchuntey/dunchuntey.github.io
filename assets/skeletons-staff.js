@@ -32,7 +32,8 @@
   var selected = [];   // numbers of the notes picked by clicking
   var origin = null;   // where "Back" returns to after opening a comparison
   var audio = null;
-  var host, status;
+  var host, status, watcher;
+  var tabText = "";   // the tab as the program printed it
 
   function load() {
     var saved = {};
@@ -264,6 +265,11 @@
     var concert = settings.layout === "concert";
     var width = Math.max(320, host.clientWidth - 16);
     var per = Math.max(4, Math.floor((width - 100) / 34));
+    if (window.innerWidth < 700) {
+      // Small screens: one long line to swipe along, not many short ones.
+      per = data.line.length;
+      width = per * 34 + 110;
+    }
     var step = concert ? 200 : 110;
     var systems = Math.ceil(data.line.length / per);
     var renderer = new VF.Renderer(host, VF.Renderer.Backends.SVG);
@@ -281,6 +287,7 @@
       : "Click notes on the staff to make a chord.";
     $("sk-clear").style.visibility = selected.length ? "visible" : "hidden";
     draw();
+    paintTab();
   }
 
   function toggle(index) {
@@ -291,6 +298,44 @@
       selected.splice(at, 1);
     }
     update();
+  }
+
+  // The tab, with the fret numbers of the selected notes picked out.
+  function paintTab() {
+    var tab = $("sk-tab");
+    if (!tabText || !data) {
+      return;
+    }
+    var picked = {};
+    selected.forEach(function (i) {
+      picked[data.notes[i].string + ":" + data.notes[i].fret] = true;
+    });
+    var fragment = document.createDocumentFragment();
+    tabText.split("\n").forEach(function (line, n) {
+      if (n) {
+        fragment.appendChild(document.createTextNode("\n"));
+      }
+      var head = /^([EADgbe]) \|/.exec(line);
+      if (!head) {
+        fragment.appendChild(document.createTextNode(line));
+        return;
+      }
+      var string = "EADgbe".indexOf(head[1]);
+      var last = 0;
+      line.replace(/\d+/g, function (digits, at) {
+        if (at < head[0].length || !picked[string + ":" + digits]) {
+          return digits;
+        }
+        fragment.appendChild(document.createTextNode(line.slice(last, at)));
+        fragment.appendChild(make("span", digits, { className: "sk-tabsel" }));
+        last = at + digits.length;
+        return digits;
+      });
+      fragment.appendChild(document.createTextNode(line.slice(last)));
+    });
+    clear(tab);
+    tab.appendChild(fragment);
+    watcher.takeRecords();   // our own change must not look like a new skeleton
   }
 
   // ---- Sound ------------------------------------------------------------------
@@ -454,6 +499,11 @@
       back.appendChild(button("\u2190 Back to " + origin.state.kind, goBack));
     }
     clear($("sk-open"));
+    tabText = $("sk-tab").textContent;
+    var stale = $("sk-voicings");
+    if (stale) {
+      stale.remove();
+    }
     data = JSON.parse(page.api.staff(JSON.stringify({
       state: page.current.state,
       mode: page.current.mode,
@@ -463,7 +513,8 @@
   }
 
   // A new skeleton or mode puts new text in the tab: that is the cue.
-  new MutationObserver(refresh).observe($("sk-tab"), { childList: true });
+  watcher = new MutationObserver(refresh);
+  watcher.observe($("sk-tab"), { childList: true });
 
   // Our handlers are added first, so they wait for the page's own to finish.
   $("sk-compare").addEventListener("click", function () { setTimeout(showOptions, 0); });
@@ -484,17 +535,20 @@
     var list = $("sk-triad-list");
     var old = $("sk-voicings");
     if (old) {
-      list.removeChild(old);
+      old.remove();
     }
-    var row = make("p", "Play: ", { id: "sk-voicings" });
+    Array.prototype.forEach.call(list.children, function (item) {
+      item.classList.toggle("sk-on", item.textContent === event.detail.name);
+    });
+    var row = make("p", "Voicing: ", { id: "sk-voicings" });
     found.forEach(function (voicing, n) {
-      row.appendChild(button("Voicing " + (n + 1), function () {
+      row.appendChild(button(String(n + 1), function () {
         selected = voicing.slice();
         update();
         playChord(selected);
       }));
     });
-    list.appendChild(row);
+    list.insertAdjacentElement("afterend", row);
     if (found.length) {
       selected = found[0].slice();
       update();

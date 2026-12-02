@@ -11,7 +11,7 @@ permalink: /skeletons/
     width: min(96vw, 1500px);
     margin-left: calc(50% - min(96vw, 1500px) / 2);
   }
-  #skeletons-app p { margin: 0.35rem 0; }
+  #skeletons-app p { margin: 0.3rem 0; }
   #skeletons-app .sk-layout {
     display: grid;
     grid-template-columns: minmax(16rem, 19rem) minmax(0, 1fr);
@@ -30,9 +30,9 @@ permalink: /skeletons/
   #skeletons-app #sk-generate {
     display: block;
     width: 100%;
-    margin: 0.6rem 0;
-    padding: 0.8rem 1rem;
-    font-size: 1.3rem;
+    margin: 0.5rem 0;
+    padding: 0.45rem 1rem;
+    font-size: 1.05rem;
     font-weight: bold;
     border: 2px solid #FFE9A6;
     border-radius: 4px;
@@ -46,6 +46,31 @@ permalink: /skeletons/
     width: 6.5rem;
     box-sizing: border-box;
   }
+
+  /* One-line rows you swipe along, so nothing grows taller. */
+  #skeletons-app #sk-play,
+  #skeletons-app .sk-bar,
+  #skeletons-app #sk-triad-list,
+  #skeletons-app #sk-voicings,
+  #skeletons-app #sk-open p {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.4rem;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  #skeletons-app #sk-play > *,
+  #skeletons-app .sk-bar > *,
+  #skeletons-app #sk-triad-list > *,
+  #skeletons-app #sk-voicings > *,
+  #skeletons-app #sk-open p > * { flex: none; }
+  #skeletons-app #sk-play button,
+  #skeletons-app #sk-triad-list button,
+  #skeletons-app #sk-voicings button,
+  #skeletons-app #sk-open button { margin: 0; }
+  #skeletons-app #sk-triad-text { display: none !important; }
+
   #skeletons-app .sk-stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr) fit-content(55%);
@@ -57,23 +82,40 @@ permalink: /skeletons/
   #skeletons-app [data-view="tab"] .sk-stage { grid-template-columns: minmax(0, 1fr); }
   #skeletons-app [data-view="staff"] #sk-tab { display: none; }
   #skeletons-app [data-view="tab"] .sk-left { display: none; }
-  #skeletons-app .sk-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
+
   #skeletons-app .sk-group { padding: 0; }
   #skeletons-app .sk-group:has(button:not([hidden])) ~ .sk-group { border-left: 1px solid #2E8B7C; padding-left: 0.6rem; }
   #skeletons-app .sk-group:not(:has(button:not([hidden]))) { display: none !important; }
   #skeletons-app pre { overflow-x: auto; font-size: 1rem; line-height: 1.3; padding: 0.75rem; }
+  #skeletons-app #sk-tab .sk-tabsel {
+    color: #FFE9A6;
+    font-weight: bold;
+    background: rgba(255, 233, 166, 0.2);
+    border-radius: 2px;
+  }
   #skeletons-app button { margin: 0 0.3rem 0.3rem 0; cursor: pointer; }
   #skeletons-app button.sk-on { font-weight: bold; text-decoration: underline; }
   #skeletons-app .sk-error { color: #FF9E9E; }
   #skeletons-app .sk-hint { color: #7CC9A0; font-size: 0.85rem; }
   #skeletons-app pre:empty { display: none !important; }
   #skeletons-app [hidden] { display: none !important; }
+
   @media (max-width: 1100px) {
     #skeletons-app .sk-stage { grid-template-columns: 1fr; }
   }
   @media (max-width: 800px) {
-    #skeletons-app .sk-layout { grid-template-columns: 1fr; }
+    #skeletons-app .sk-layout { grid-template-columns: 1fr; gap: 0.4rem; }
     #skeletons-app .sk-side { position: static; max-height: none; overflow: visible; }
+    #skeletons-app #sk-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+    #skeletons-app #sk-controls .sk-box { flex: 1 1 9rem; padding: 0.3rem 0.5rem; }
+    #skeletons-app #sk-controls .sk-name { display: inline; margin-right: 0.4rem; }
+    #skeletons-app #sk-controls #sk-kind { width: auto; }
+    #skeletons-app #sk-description { display: none; }
+    #skeletons-app #sk-generate { width: auto; flex: none; margin: 0; }
+    #skeletons-app #sk-message,
+    #skeletons-app .sk-options { flex: 1 1 100%; }
+    #skeletons-app #sk-play .sk-field > span:first-child { display: none; }
+    #skeletons-app .sk-stage pre { font-size: 0.8rem; padding: 0.4rem; }
   }
 </style>
 
