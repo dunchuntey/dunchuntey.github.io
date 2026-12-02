@@ -4,6 +4,7 @@ title: music
 permalink: /music/
 ---
 <style>
+  .post-header { display: none; }
   .music-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -20,6 +21,7 @@ permalink: /music/
     max-width: 100%;
     border: 2px solid #b9f0aa !important;
     border-radius: 6px;
+    color-scheme: light;
   }
 </style>
 
@@ -72,6 +74,9 @@ permalink: /music/
   (function () {
     function fit() {
       document.querySelectorAll(".music-grid iframe").forEach(function (frame) {
+        if (frame.src.indexOf("tracklist=false") === -1) {
+          return;
+        }
         frame.style.setProperty("height", (frame.offsetWidth + 92) + "px", "important");
       });
     }

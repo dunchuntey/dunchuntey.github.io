@@ -18,6 +18,8 @@ permalink: /skeletons/
     gap: 1.2rem;
     align-items: start;
   }
+  #skeletons-app .sk-layout > *,
+  #skeletons-app .sk-stage > * { min-width: 0; }
   #skeletons-app .sk-side {
     position: sticky;
     top: 0.8rem;
@@ -34,11 +36,13 @@ permalink: /skeletons/
     padding: 0.45rem 1rem;
     font-size: 1.05rem;
     font-weight: bold;
-    border: 2px solid #e1aaf0;
+    border: 2px solid #E1AAF0;
     border-radius: 4px;
   }
   #skeletons-app .sk-options summary { cursor: pointer; color: #7CC9A0; font-size: 0.9rem; }
   #skeletons-app .sk-options-body { margin-top: 0.4rem; }
+  #skeletons-app .sk-sub { margin-top: 0.8rem; }
+  #skeletons-app .sk-sub summary { cursor: pointer; color: #5F9F86; font-size: 0.8rem; }
   #skeletons-app .sk-row { margin: 0.25rem 0; }
   #skeletons-app label { display: inline-block; width: 7.5rem; font-size: 0.9rem; }
   #skeletons-app .sk-row select,
@@ -47,44 +51,49 @@ permalink: /skeletons/
     box-sizing: border-box;
   }
 
-  /* One-line rows you swipe along, so nothing grows taller. */
+  /* Rows of buttons wrap: nothing is hidden off to the side. */
+  #skeletons-app button { margin: 0; }
   #skeletons-app #sk-play,
   #skeletons-app .sk-bar,
+  #skeletons-app .sk-group,
   #skeletons-app #sk-triad-list,
   #skeletons-app #sk-voicings,
   #skeletons-app #sk-open p {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
-    overflow-x: auto;
-    white-space: nowrap;
+    gap: 0.3rem 0.4rem;
   }
-  #skeletons-app #sk-play > *,
-  #skeletons-app .sk-bar > *,
-  #skeletons-app #sk-triad-list > *,
-  #skeletons-app #sk-voicings > *,
-  #skeletons-app #sk-open p > * { flex: none; }
-  #skeletons-app #sk-play button,
-  #skeletons-app #sk-triad-list button,
-  #skeletons-app #sk-voicings button,
-  #skeletons-app #sk-open button { margin: 0; }
+  #skeletons-app .sk-bar { margin: 0.5rem 0; gap: 0.4rem 0.8rem; }
   #skeletons-app #sk-triad-text { display: none !important; }
+
+  #skeletons-app .sk-display summary {
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.9rem;
+    color: #7CC9A0;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid #2E8B7C;
+    border-radius: 3px;
+  }
+  #skeletons-app .sk-display[open] { flex: 1 1 100%; }
+  #skeletons-app .sk-pop { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding-top: 0.4rem; }
+  #skeletons-app .sk-pop .sk-field { margin: 0; display: inline-block; white-space: nowrap; }
 
   #skeletons-app .sk-stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr) fit-content(55%);
     gap: 0.8rem;
     align-items: start;
+    margin-bottom: 0.6rem;
   }
   #skeletons-app .sk-stage pre { margin: 0; font-size: 0.9rem; line-height: 1.25; }
-  #skeletons-app [data-view="staff"] .sk-stage,
-  #skeletons-app [data-view="tab"] .sk-stage { grid-template-columns: minmax(0, 1fr); }
+  #skeletons-app [data-view="staff"] .sk-stage { grid-template-columns: minmax(0, 1fr); }
+  #skeletons-app [data-view="tab"] .sk-stage { grid-template-columns: fit-content(100%); }
   #skeletons-app [data-view="staff"] #sk-tab { display: none; }
   #skeletons-app [data-view="tab"] .sk-left { display: none; }
 
-  #skeletons-app .sk-group { padding: 0; }
-  #skeletons-app .sk-group:has(button:not([hidden])) ~ .sk-group { border-left: 1px solid #2E8B7C; padding-left: 0.6rem; }
+  #skeletons-app .sk-group:has(button:not([hidden])) ~ .sk-group { border-left: 1px solid #2E8B7C; padding-left: 0.8rem; }
   #skeletons-app .sk-group:not(:has(button:not([hidden]))) { display: none !important; }
   #skeletons-app pre { overflow-x: auto; font-size: 1rem; line-height: 1.3; padding: 0.75rem; }
   #skeletons-app #sk-tab .sk-tabsel {
@@ -93,18 +102,15 @@ permalink: /skeletons/
     background: rgba(255, 233, 166, 0.2);
     border-radius: 2px;
   }
-  #skeletons-app button { margin: 0 0.3rem 0.3rem 0; cursor: pointer; }
   #skeletons-app button.sk-on { font-weight: bold; text-decoration: underline; }
   #skeletons-app .sk-error { color: #FF9E9E; }
   #skeletons-app .sk-hint { color: #7CC9A0; font-size: 0.85rem; }
   #skeletons-app pre:empty { display: none !important; }
   #skeletons-app [hidden] { display: none !important; }
 
-  #skeletons-app .sk-layout > *,
-  #skeletons-app .sk-stage > * { min-width: 0; }
-
   @media (max-width: 1100px) {
     #skeletons-app .sk-stage { grid-template-columns: minmax(0, 1fr); }
+    #skeletons-app [data-view="tab"] .sk-stage { grid-template-columns: fit-content(100%); }
   }
   @media (max-width: 800px) {
     #skeletons-app .sk-layout { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
@@ -114,10 +120,11 @@ permalink: /skeletons/
     #skeletons-app #sk-controls .sk-name { display: inline; margin-right: 0.4rem; }
     #skeletons-app #sk-controls #sk-kind { width: auto; max-width: 60%; }
     #skeletons-app #sk-description { display: none; }
-    #skeletons-app #sk-generate { width: auto; flex: none; margin: 0; padding: 0.4rem 0.9rem; }
+    #skeletons-app #sk-generate { width: auto; flex: none; margin: 0; padding: 0.4rem 0.9rem; font-size: 1rem; }
     #skeletons-app #sk-message,
     #skeletons-app .sk-options { flex: 1 1 100%; margin: 0; }
-    #skeletons-app #sk-play .sk-field > span:first-child { display: none; }
+    #skeletons-app .sk-output-buttons button,
+    #skeletons-app #sk-output button { font-size: 0.85rem; padding: 0.15rem 0.45rem; }
     #skeletons-app #sk-staff { padding: 0.2rem; }
     #skeletons-app #sk-chord { min-height: 0; margin: 0.1rem 0; }
     #skeletons-app .sk-stage pre { font-size: 0.8rem; padding: 0.4rem; }
@@ -142,22 +149,10 @@ permalink: /skeletons/
       <details class="sk-options">
         <summary>Options (all random by default)</summary>
         <div class="sk-options-body">
-          <div class="sk-row" id="sk-row-fret">
-            <label for="sk-fret">Start fret</label>
-            <select id="sk-fret"></select>
-          </div>
-          <div class="sk-row" id="sk-row-grouping">
-            <label for="sk-grouping">String grouping</label>
-            <select id="sk-grouping"></select>
-          </div>
           <div class="sk-row" id="sk-row-length">
             <label for="sk-length">Length</label>
             <input id="sk-length" type="text" size="4" placeholder="random">
             <span id="sk-length-hint" class="sk-hint"></span>
-          </div>
-          <div class="sk-row" id="sk-row-string">
-            <label for="sk-string">Start string</label>
-            <select id="sk-string"></select>
           </div>
           <div class="sk-row" id="sk-row-interval">
             <label for="sk-interval">Largest step</label>
@@ -168,6 +163,21 @@ permalink: /skeletons/
             <label for="sk-shflat">Note names</label>
             <select id="sk-shflat"></select>
           </div>
+          <details class="sk-sub">
+            <summary>Guitar</summary>
+            <div class="sk-row" id="sk-row-fret">
+              <label for="sk-fret">Start fret</label>
+              <select id="sk-fret"></select>
+            </div>
+            <div class="sk-row" id="sk-row-grouping">
+              <label for="sk-grouping">String grouping</label>
+              <select id="sk-grouping"></select>
+            </div>
+            <div class="sk-row" id="sk-row-string">
+              <label for="sk-string">Start string</label>
+              <select id="sk-string"></select>
+            </div>
+          </details>
         </div>
       </details>
     </div>

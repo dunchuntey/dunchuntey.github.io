@@ -180,7 +180,7 @@ def triads(request):
     _, col = _collections(params["state"], int(params.get("mode", 1)))
     found = inv.find_triads(col, bool(params.get("adjacent")))
     names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
-    ordered = sorted(found, key=lambda t: (t[0], inv.QUALITY_ORDER.index(t[1])))
+    ordered = sorted(found, key=lambda t: ((t[0] * 7) % 12, inv.QUALITY_ORDER.index(t[1])))
     return json.dumps([
         {
             "name": f"{names[root]} {quality}",

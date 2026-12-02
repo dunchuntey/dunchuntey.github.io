@@ -124,15 +124,20 @@
     play.appendChild(button("Play line", playLine));
     play.appendChild(button("Stop", stopAll));
     play.appendChild(button("Play chord", function () { playChord(selected); }));
-    play.appendChild(choice("layout", "Staff", [
+    var display = make("details", "", { className: "sk-display" });
+    display.appendChild(make("summary", "Display"));
+    var pop = make("div", "", { className: "sk-pop" });
+    pop.appendChild(choice("layout", "Staff", [
       ["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"],
     ]));
-    play.appendChild(choice("sound", "Sound", Object.keys(SOUNDS).map(function (id) {
+    pop.appendChild(choice("sound", "Sound", Object.keys(SOUNDS).map(function (id) {
       return [id, SOUNDS[id].label];
     })));
-    play.appendChild(choice("view", "Show", [
+    pop.appendChild(choice("view", "Show", [
       ["both", "Notation and tab"], ["staff", "Notation only"], ["tab", "Tab only"],
     ]));
+    display.appendChild(pop);
+    play.appendChild(display);
     host = make("div", "", { id: "sk-staff" });
     $("sk-staff-box").appendChild(host);
     var chord = make("p", "", { id: "sk-chord" });
@@ -266,9 +271,7 @@
     var width = Math.max(320, host.clientWidth - 16);
     var per = Math.max(4, Math.floor((width - 100) / 34));
     if (window.innerWidth < 700) {
-      // Small screens: one long line to swipe along, not many short ones.
-      per = data.line.length;
-      width = per * 34 + 110;
+      per = Math.max(4, Math.floor((width - 90) / 27));
     }
     var step = concert ? (window.innerWidth < 700 ? 175 : 200) : 110;
     var systems = Math.ceil(data.line.length / per);
