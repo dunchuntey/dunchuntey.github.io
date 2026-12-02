@@ -149,6 +149,10 @@
 
   function generate() {
     setMessage("");
+    if ($("sk-random-kind").checked) {
+      $("sk-kind").selectedIndex = Math.floor(Math.random() * kinds.length);
+      updateFields();
+    }
     var result = call("generate", readParams());
     if (result.error) {
       setMessage(result.error);

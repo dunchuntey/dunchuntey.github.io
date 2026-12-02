@@ -6,10 +6,10 @@
 
   var SOUNDS = {
     tone: { label: "Plain tone", shape: "triangle", partials: [[1, 1]], attack: 0.02, length: 1.6 },
+    pluck: { label: "Plucked string" },
     sine: { label: "Pure sine", shape: "sine", partials: [[1, 1]], attack: 0.02, length: 1.6 },
     organ: { label: "Organ", shape: "sine", partials: [[1, 1], [2, 0.6], [3, 0.4], [4, 0.25]], attack: 0.03, length: 2 },
     bell: { label: "Bell", shape: "sine", partials: [[1, 1], [2.76, 0.5], [5.4, 0.3], [8.93, 0.15]], attack: 0.005, length: 3 },
-    pluck: { label: "Plucked string" },
   };
   // Chord names by their intervals above the root.
   var CHORDS = [
@@ -138,6 +138,21 @@
     ]));
     display.appendChild(pop);
     play.appendChild(display);
+    display.addEventListener("toggle", function () {
+      pop.style.left = "0px";
+      if (display.open) {
+        var edge = pop.getBoundingClientRect().right;
+        var room = window.innerWidth - 8;
+        if (edge > room) {
+          pop.style.left = (room - edge) + "px";
+        }
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (display.open && !display.contains(event.target)) {
+        display.open = false;
+      }
+    });
     host = make("div", "", { id: "sk-staff" });
     $("sk-staff-box").appendChild(host);
     var chord = make("p", "", { id: "sk-chord" });
@@ -297,21 +312,22 @@
     var at = selected.indexOf(index);
     if (at === -1) {
       selected.push(index);
+      sound(data.notes[index].pitch, context().currentTime + 0.02, 0.5);
     } else {
       selected.splice(at, 1);
     }
     update();
   }
 
-  // The tab, with the fret numbers of the selected notes picked out.
+  // The tab, with every fret number clickable and the selected ones picked out.
   function paintTab() {
     var tab = $("sk-tab");
     if (!tabText || !data) {
       return;
     }
-    var picked = {};
-    selected.forEach(function (i) {
-      picked[data.notes[i].string + ":" + data.notes[i].fret] = true;
+    var byPlace = {};
+    data.notes.forEach(function (note, i) {
+      byPlace[note.string + ":" + note.fret] = i;
     });
     var fragment = document.createDocumentFragment();
     tabText.split("\n").forEach(function (line, n) {
@@ -326,11 +342,15 @@
       var string = "EADgbe".indexOf(head[1]);
       var last = 0;
       line.replace(/\d+/g, function (digits, at) {
-        if (at < head[0].length || !picked[string + ":" + digits]) {
+        var index = byPlace[string + ":" + digits];
+        if (at < head[0].length || index === undefined) {
           return digits;
         }
         fragment.appendChild(document.createTextNode(line.slice(last, at)));
-        fragment.appendChild(make("span", digits, { className: "sk-tabsel" }));
+        var on = selected.indexOf(index) !== -1;
+        var span = make("span", digits, { className: "sk-tabnum" + (on ? " sk-tabsel" : "") });
+        span.dataset.note = index;
+        fragment.appendChild(span);
         last = at + digits.length;
         return digits;
       });
@@ -518,6 +538,12 @@
   // A new skeleton or mode puts new text in the tab: that is the cue.
   watcher = new MutationObserver(refresh);
   watcher.observe($("sk-tab"), { childList: true });
+  $("sk-tab").addEventListener("click", function (event) {
+    var index = event.target.dataset ? event.target.dataset.note : undefined;
+    if (index !== undefined) {
+      toggle(Number(index));
+    }
+  });
 
   // Our handlers are added first, so they wait for the page's own to finish.
   $("sk-compare").addEventListener("click", function () { setTimeout(showOptions, 0); });

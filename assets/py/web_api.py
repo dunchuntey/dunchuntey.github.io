@@ -173,6 +173,31 @@ def show(request):
     return json.dumps(_describe(params["state"], int(params.get("mode", 1))))
 
 
+def _by_voice_leading(col, found):
+    """The triads as a chain where each one is the nearest to the one before:
+    the fewest semitones moved by its three voices."""
+    import itertools
+    pcs = {
+        key: sorted({inv.pitch_of(col, i) % 12 for i in voicings_of[0]})
+        for key, voicings_of in found.items()
+    }
+
+    def move(a, b):
+        return min(
+            sum(min((x - y) % 12, (y - x) % 12) for x, y in zip(a, order))
+            for order in itertools.permutations(b)
+        )
+
+    remaining = sorted(found, key=lambda t: (t[0], inv.QUALITY_ORDER.index(t[1])))
+    chain = [remaining.pop(0)]
+    while remaining:
+        last = pcs[chain[-1]]
+        nearest = min(remaining, key=lambda t: move(last, pcs[t]))
+        remaining.remove(nearest)
+        chain.append(nearest)
+    return chain
+
+
 def triads(request):
     """The playable triads, each with its voicings as text. `request` is JSON:
     state, mode, adjacent (true for the simple display)."""
@@ -180,7 +205,7 @@ def triads(request):
     _, col = _collections(params["state"], int(params.get("mode", 1)))
     found = inv.find_triads(col, bool(params.get("adjacent")))
     names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
-    ordered = sorted(found, key=lambda t: ((t[0] * 7) % 12, inv.QUALITY_ORDER.index(t[1])))
+    ordered = _by_voice_leading(col, found)
     return json.dumps([
         {
             "name": f"{names[root]} {quality}",
