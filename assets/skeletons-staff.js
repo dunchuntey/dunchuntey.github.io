@@ -139,13 +139,13 @@
     display.appendChild(pop);
     play.appendChild(display);
     display.addEventListener("toggle", function () {
-      pop.style.left = "0px";
-      if (display.open) {
-        var edge = pop.getBoundingClientRect().right;
-        var room = window.innerWidth - 8;
-        if (edge > room) {
-          pop.style.left = (room - edge) + "px";
-        }
+      if (!display.open) {
+        return;
+      }
+      if (window.innerWidth <= 800) {
+        pop.style.top = (display.getBoundingClientRect().bottom + 4) + "px";
+      } else {
+        pop.style.top = "";
       }
     });
     document.addEventListener("click", function (event) {
@@ -555,11 +555,12 @@
     if (!data || !page || !page.current) {
       return;
     }
-    var all = JSON.parse(page.api.voicings(JSON.stringify({
+    var request = {
       state: page.current.state,
       mode: page.current.mode,
       adjacent: event.detail.adjacent,
-    })));
+    };
+    var all = JSON.parse(page.api.voicings(JSON.stringify(request)));
     var found = all[event.detail.name] || [];
     var list = $("sk-triad-list");
     var old = $("sk-voicings");
@@ -569,19 +570,42 @@
     Array.prototype.forEach.call(list.children, function (item) {
       item.classList.toggle("sk-on", item.textContent === event.detail.name);
     });
+    var chosen = found.length ? found[0] : null;
     var row = make("p", "Voicing: ", { id: "sk-voicings" });
-    found.forEach(function (voicing, n) {
-      row.appendChild(button(String(n + 1), function () {
-        selected = voicing.slice();
-        update();
-        playChord(selected);
-      }));
-    });
-    list.insertAdjacentElement("afterend", row);
-    if (found.length) {
-      selected = found[0].slice();
+
+    function choose(voicing) {
+      chosen = voicing;
+      selected = voicing.slice();
       update();
       playChord(selected);
+    }
+
+    found.forEach(function (voicing, n) {
+      row.appendChild(button(String(n + 1), function () { choose(voicing); }));
+    });
+    if (found.length) {
+      row.appendChild(button("Reorder from here", function () {
+        request.name = event.detail.name;
+        request.voicing = chosen;
+        var order = JSON.parse(page.api.triad_order(JSON.stringify(request)));
+        var byName = {};
+        Array.prototype.forEach.call(list.children, function (item) {
+          byName[item.textContent] = item;
+        });
+        order.forEach(function (name) {
+          if (byName[name]) {
+            list.appendChild(byName[name]);
+          }
+        });
+      }));
+      row.appendChild(button("Reset order", function () {
+        row.remove();
+        $(event.detail.adjacent ? "sk-triads-simple" : "sk-triads-full").click();
+      }));
+    }
+    list.insertAdjacentElement("afterend", row);
+    if (found.length) {
+      choose(found[0]);
     }
   });
 })();
