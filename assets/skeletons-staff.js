@@ -39,7 +39,11 @@
     try {
       saved = JSON.parse(localStorage.getItem("sk-staff") || "{}");
     } catch (error) {}
-    return { layout: saved.layout || "guitar", sound: saved.sound || "tone" };
+    return {
+      layout: saved.layout || "guitar",
+      sound: saved.sound || "tone",
+      view: saved.view || "both",
+    };
   }
 
   function save() {
@@ -125,6 +129,9 @@
     play.appendChild(choice("sound", "Sound", Object.keys(SOUNDS).map(function (id) {
       return [id, SOUNDS[id].label];
     })));
+    play.appendChild(choice("view", "Show", [
+      ["both", "Notation and tab"], ["staff", "Notation only"], ["tab", "Tab only"],
+    ]));
     host = make("div", "", { id: "sk-staff" });
     $("sk-staff-box").appendChild(host);
     var chord = make("p", "", { id: "sk-chord" });
@@ -245,6 +252,7 @@
     if (!data) {
       return;
     }
+    $("sk-output").dataset.view = settings.view;
     host.style.minHeight = host.offsetHeight + "px";  // the page must not shrink
     clear(host);
     if (typeof Vex === "undefined") {

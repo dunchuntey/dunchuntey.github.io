@@ -48,11 +48,15 @@ permalink: /skeletons/
   }
   #skeletons-app .sk-stage {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(19rem, 38%);
+    grid-template-columns: minmax(0, 1fr) fit-content(55%);
     gap: 0.8rem;
     align-items: start;
   }
   #skeletons-app .sk-stage pre { margin: 0; font-size: 0.9rem; line-height: 1.25; }
+  #skeletons-app [data-view="staff"] .sk-stage,
+  #skeletons-app [data-view="tab"] .sk-stage { grid-template-columns: minmax(0, 1fr); }
+  #skeletons-app [data-view="staff"] #sk-tab { display: none; }
+  #skeletons-app [data-view="tab"] .sk-left { display: none; }
   #skeletons-app .sk-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
   #skeletons-app .sk-group { padding: 0; }
   #skeletons-app .sk-group:has(button:not([hidden])) ~ .sk-group { border-left: 1px solid #2E8B7C; padding-left: 0.6rem; }

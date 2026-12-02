@@ -75,6 +75,32 @@ def _collections(state, mode):
     return base, base.mode_of(mode)
 
 
+def _tidy(text):
+    """The tab and the notes, without the starting fret, the kind's setting
+    line or the skeleton's numbers (those belong on the info page)."""
+    sections, current = [], []
+    for line in text.split("\n"):
+        if line.strip() and set(line.strip()) == {"-"}:
+            sections.append(current)
+            current = []
+        else:
+            current.append(line)
+    sections.append(current)
+    kept = []
+    for lines in sections:
+        if lines and lines[0].startswith("Skeleton:"):
+            continue
+        lines = [
+            line for line in lines
+            if not line.startswith(("Starting fret:", "String grouping:", "Start string:"))
+        ]
+        if lines:
+            kept.append(lines)
+    width = max([len(line) for lines in kept for line in lines] + [20])
+    rule = "-" * width
+    return ("\n" + rule + "\n").join("\n".join(lines) for lines in kept)
+
+
 def _describe(state, mode=1):
     base, col = _collections(state, mode)
     if col is None:
@@ -89,7 +115,7 @@ def _describe(state, mode=1):
     return {
         "state": state,
         "mode": mode,
-        "text": _capture(lambda: inv.show_skeleton(col)),
+        "text": _tidy(_capture(lambda: inv.show_skeleton(col))),
         "modes": modes if len(modes) > 1 else [],
         "triads": variation.finds_triads,
         "compare": any(label.startswith("Compare") for label, _ in variation.actions),
