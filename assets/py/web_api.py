@@ -396,3 +396,63 @@ def triad_order(request):
         {"name": name, "voicing": options[name][shape]}
         for name, shape in zip(order, picks)
     ])
+
+def seed(request):
+    """The seed (a short text code) of the skeleton on show (JSON: text)."""
+    params = json.loads(request)
+    state = params["state"]
+    mode = int(params.get("mode", 1))
+    parts = [
+        state["kind"],
+        "x" if state["grouping"] is None else str(state["grouping"]),
+        str(state["start_fret"]),
+        "f" if state["shflat"] == "b" else "s",
+        ".".join(str(n) for n in state["skeleton"]),
+    ]
+    if mode > 1:
+        parts.append("m" + str(mode))
+    return json.dumps({"text": "_".join(parts)})
+
+
+def _parse_seed(text):
+    """A seed as (state, mode). Raises ValueError with the reason if it will not do."""
+    parts = text.strip().lower().lstrip("#").rstrip(".,;").split("_")
+    if len(parts) not in (5, 6):
+        raise ValueError("A seed looks like reprobate_3_8_s_0.1.2.4.7.8.9.13")
+    kind, grouping, fret, names, pattern = parts[:5]
+    if kind not in sk.KINDS:
+        raise ValueError("Unknown nature: " + kind)
+    try:
+        grouping = None if grouping == "x" else int(grouping)
+        fret = int(fret)
+        skeleton = [int(n) for n in pattern.split(".")]
+        mode = int(parts[5].lstrip("m")) if len(parts) == 6 else 1
+    except ValueError:
+        raise ValueError("That seed has a number in the wrong place") from None
+    if names not in ("s", "f"):
+        raise ValueError("That seed has an unknown note-name letter (s or f)")
+    if kind in ("zealot", "pietist"):
+        grouping = None   # these two have no string grouping
+    if not 0 <= fret <= sk.MAX_FRET or len(skeleton) < 2 or skeleton[0] != 0:
+        raise ValueError("That seed does not describe a skeleton")
+    try:
+        problem = sk.curation_failure(skeleton, grouping, fret, kind)
+    except (KeyError, IndexError, TypeError):
+        problem = "it does not fit that nature"
+    if problem:
+        raise ValueError("That seed does not work: " + problem)
+    state = {
+        "kind": kind, "skeleton": skeleton, "grouping": grouping,
+        "start_fret": fret, "shflat": "b" if names == "f" else "#",
+    }
+    return state, mode
+
+
+def grow(request):
+    """Open a skeleton from a seed (JSON: text). Returns what `show` returns,
+    or an error."""
+    try:
+        state, mode = _parse_seed(json.loads(request)["text"])
+    except ValueError as error:
+        return json.dumps({"error": str(error)})
+    return json.dumps(_describe(state, mode))

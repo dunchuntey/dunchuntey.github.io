@@ -455,6 +455,77 @@
     open(target.state, target.mode);
   }
 
+  // ---- Seeds: a short text code that brings a skeleton back ----------------------
+
+  document.head.appendChild(make("style", [
+    "#skeletons-app .sk-seed { display: flex; gap: 0.3rem; margin: 0.3rem 0 0.5rem 0; }",
+    "#skeletons-app .sk-seed input { flex: 1; min-width: 0; font-size: 0.85rem; }",
+    "#skeletons-app .sk-seed button { margin: 0; }",
+    "#sk-seed-copy { min-width: 4.4rem; }",
+  ].join("\n")));
+
+  // Show the seed of the skeleton on screen, and keep it in the page address
+  // so the address itself can be bookmarked or shared.
+  function showSeed() {
+    var page = window.skeletons;
+    var found = JSON.parse(page.api.seed(JSON.stringify({
+      state: page.current.state,
+      mode: page.current.mode,
+    })));
+    $("sk-seed").value = found.text;
+    try {
+      history.replaceState(null, "", "#" + found.text);
+    } catch (error) {}
+  }
+
+  function openSeed(text) {
+    var page = window.skeletons;
+    if (!page || !page.api) {
+      return;
+    }
+    var message = $("sk-message");
+    message.hidden = true;
+    var result = JSON.parse(page.api.grow(JSON.stringify({ text: text })));
+    if (result.error) {
+      message.textContent = result.error;
+      message.hidden = false;
+      return;
+    }
+    origin = null;
+    page.show(result);
+  }
+
+  $("sk-seed-open").addEventListener("click", function () { openSeed($("sk-seed").value); });
+  $("sk-seed").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      openSeed($("sk-seed").value);
+    }
+  });
+  $("sk-seed").addEventListener("focus", function () { $("sk-seed").select(); });
+  $("sk-seed-copy").addEventListener("click", function () {
+    var field = $("sk-seed");
+    var copy = $("sk-seed-copy");
+    field.select();   // if copying is blocked, the seed is selected, ready for Ctrl+C
+    if (!navigator.clipboard) {
+      return;
+    }
+    navigator.clipboard.writeText(field.value).then(function () {
+      copy.textContent = "Copied";
+      setTimeout(function () { copy.textContent = "Copy"; }, 1200);
+    }, function () {});
+  });
+
+  // When the page has finished starting, open the skeleton named in its address.
+  window.addEventListener("sk-ready", function () {
+    var wanted = "";
+    try {
+      wanted = decodeURIComponent(location.hash.slice(1));
+    } catch (error) {}
+    if (wanted.indexOf("_") > 0) {
+      openSeed(wanted);
+    }
+  });
+
   // ---- Hooks ------------------------------------------------------------------
 
   function refresh() {
@@ -492,6 +563,7 @@
     plan = null;
     selected = [];
     update();
+    showSeed();
   }
 
   // A new skeleton or mode puts new text in the tab: that is the cue.

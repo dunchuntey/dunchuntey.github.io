@@ -252,6 +252,7 @@
       });
       $("sk-compare").addEventListener("click", showCompare);
       setStatus("");
+      window.dispatchEvent(new Event("sk-ready"));
     } catch (error) {
       setStatus("The tool could not start: " + error.message, true);
     }
