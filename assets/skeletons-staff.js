@@ -32,6 +32,7 @@
   var selected = [];   // numbers of the notes picked by clicking
   var origin = null;   // where "Back" returns to after opening a comparison
   var plan = null;     // after "Reorder from here": the voicing to use for each triad
+  var goal = "total";  // what "Reorder from here" aims for: "total" or "peak"
   var audio = null;
   var host, status, watcher;
   var tabText = "";   // the tab as the program printed it
@@ -604,9 +605,20 @@
       row.appendChild(item);
     });
     if (found.length) {
+      var aim = make("select");
+      [["total", "Smallest total movement"], ["peak", "Smallest biggest leap"]]
+        .forEach(function (option) {
+          var item = make("option", option[1]);
+          item.value = option[0];
+          aim.appendChild(item);
+        });
+      aim.value = goal;
+      aim.addEventListener("change", function () { goal = aim.value; });
+      row.appendChild(aim);
       row.appendChild(button("Reorder from here", function () {
         request.name = event.detail.name;
         request.voicing = chosen;
+        request.goal = goal;
         var order = JSON.parse(page.api.triad_order(JSON.stringify(request)));
         plan = {};
         order.forEach(function (item) {
