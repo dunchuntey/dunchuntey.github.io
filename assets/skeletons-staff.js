@@ -1,5 +1,5 @@
-// Staff notation, playback, chord naming and the compare view for the skeleton
-// tool. Needs VexFlow (skeletons.html) and window.skeletons (skeletons.js).
+// Staff notation, playback and the compare view for the skeleton tool.
+// Needs VexFlow (skeletons.html) and window.skeletons (skeletons.js).
 // Colours come from the CSS variables --sk-ink, --sk-sel and --sk-back (main.scss).
 (function () {
   "use strict";
@@ -11,31 +11,15 @@
     organ: { label: "Organ", shape: "sine", partials: [[1, 1], [2, 0.6], [3, 0.4], [4, 0.25]], attack: 0.03, length: 2 },
     bell: { label: "Bell", shape: "sine", partials: [[1, 1], [2.76, 0.5], [5.4, 0.3], [8.93, 0.15]], attack: 0.005, length: 3 },
   };
-  // Chord names by their intervals above the root.
-  var CHORDS = [
-    [" major", [0, 4, 7]], [" minor", [0, 3, 7]], [" diminished", [0, 3, 6]],
-    [" augmented", [0, 4, 8]], ["sus2", [0, 2, 7]], ["sus4", [0, 5, 7]],
-    ["maj7", [0, 4, 7, 11]], ["7", [0, 4, 7, 10]], ["m7", [0, 3, 7, 10]],
-    ["m7b5", [0, 3, 6, 10]], ["dim7", [0, 3, 6, 9]], ["mMaj7", [0, 3, 7, 11]],
-    ["6", [0, 4, 7, 9]], ["m6", [0, 3, 7, 9]], ["add9", [0, 2, 4, 7]],
-    ["madd9", [0, 2, 3, 7]], ["7sus4", [0, 5, 7, 10]],
-    ["9", [0, 2, 4, 7, 10]], ["maj9", [0, 2, 4, 7, 11]], ["m9", [0, 2, 3, 7, 10]],
-  ];
-  var INTERVALS = [
-    "unison", "minor second", "major second", "minor third", "major third",
-    "perfect fourth", "tritone", "perfect fifth", "minor sixth", "major sixth",
-    "minor seventh", "major seventh",
-  ];
 
   var settings = load();
   var data = null;     // {notes, line} of the skeleton on show
   var selected = [];   // numbers of the notes picked by clicking
   var origin = null;   // where "Back" returns to after opening a comparison
   var plan = null;     // after "Reorder from here": the voicing to use for each triad
-  var goal = "total";  // what "Reorder from here" aims for: "total" or "peak"
   var audio = null;
   var host, status, watcher;
-  var tabText = "";   // the tab as the program printed it
+  var tabText = "";    // the tab as the program printed it
 
   function load() {
     var saved = {};
@@ -158,43 +142,11 @@
     host = make("div", "", { id: "sk-staff" });
     $("sk-staff-box").appendChild(host);
     var chord = make("p", "", { id: "sk-chord" });
-    status = make("span");
+    status = make("span", "Click notes on staff or tab to make a chord.");
     chord.appendChild(status);
     chord.appendChild(button("Clear selection", function () { selected = []; update(); }));
     chord.lastChild.id = "sk-clear";
     $("sk-staff-box").insertAdjacentElement("afterend", chord);
-  }
-
-  // ---- Chord name -------------------------------------------------------------
-
-  function chordName(indices) {
-    var notes = indices.map(function (i) { return data.notes[i]; })
-      .sort(function (a, b) { return a.pitch - b.pitch; });
-    var bass = notes[0].pitch % 12;
-    var spell = {};
-    notes.forEach(function (note) {
-      if (!(note.pitch % 12 in spell)) {
-        spell[note.pitch % 12] = note.name;
-      }
-    });
-    var pcs = Object.keys(spell).map(Number);
-    if (pcs.length === 1) {
-      return spell[bass];
-    }
-    if (pcs.length === 2) {
-      var other = pcs.filter(function (pc) { return pc !== bass; })[0];
-      return INTERVALS[(other - bass + 12) % 12] + " (" + spell[bass] + ", " + spell[other] + ")";
-    }
-    var roots = [bass].concat(pcs.filter(function (pc) { return pc !== bass; }));
-    for (var r = 0; r < roots.length; r++) {
-      var rel = pcs.map(function (pc) { return (pc - roots[r] + 12) % 12; })
-        .sort(function (a, b) { return a - b; }).join();
-      var match = CHORDS.filter(function (chord) { return chord[1].join() === rel; })[0];
-      if (match) {
-        return spell[roots[r]] + match[0] + (roots[r] !== bass ? "/" + spell[bass] : "");
-      }
-    }
-    return notes.map(function (note) { return note.name; }).join(" ") + " (chord beyond my scope)";
   }
 
   // ---- Staff ------------------------------------------------------------------
@@ -302,17 +254,22 @@
   }
 
   function update() {
-    status.textContent = selected.length
-      ? "Chord: " + chordName(selected)
-      : "Click notes on the staff to make a chord.";
     $("sk-clear").style.visibility = selected.length ? "visible" : "hidden";
     draw();
     paintTab();
   }
 
-  function toggle(index) {
+  // Clicking a note on the staff adds or removes it. Clicking one on the tab
+  // does the same, but also drops any other selected note on that string.
+  function toggle(index, onePerString) {
     var at = selected.indexOf(index);
     if (at === -1) {
+      if (onePerString) {
+        var string = data.notes[index].string;
+        selected = selected.filter(function (i) {
+          return data.notes[i].string !== string;
+        });
+      }
       selected.push(index);
       sound(data.notes[index].pitch, context().currentTime + 0.02, 0.5);
     } else {
@@ -364,7 +321,6 @@
   }
 
   // ---- Sound ------------------------------------------------------------------
-
 
   function context() {
     if (!audio) {
@@ -541,10 +497,12 @@
   // A new skeleton or mode puts new text in the tab: that is the cue.
   watcher = new MutationObserver(refresh);
   watcher.observe($("sk-tab"), { childList: true });
+
+  // A click on a fret number in the tab picks that note (one per string).
   $("sk-tab").addEventListener("click", function (event) {
     var index = event.target.dataset ? event.target.dataset.note : undefined;
     if (index !== undefined) {
-      toggle(Number(index));
+      toggle(Number(index), true);
     }
   });
 
@@ -605,20 +563,9 @@
       row.appendChild(item);
     });
     if (found.length) {
-      var aim = make("select");
-      [["total", "Smallest total movement"], ["peak", "Smallest biggest leap"]]
-        .forEach(function (option) {
-          var item = make("option", option[1]);
-          item.value = option[0];
-          aim.appendChild(item);
-        });
-      aim.value = goal;
-      aim.addEventListener("change", function () { goal = aim.value; });
-      row.appendChild(aim);
       row.appendChild(button("Reorder from here", function () {
         request.name = event.detail.name;
         request.voicing = chosen;
-        request.goal = goal;
         var order = JSON.parse(page.api.triad_order(JSON.stringify(request)));
         plan = {};
         order.forEach(function (item) {
