@@ -1,0 +1,48 @@
+---
+layout: page
+title: tools
+permalink: /tools/
+---
+<style>
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1.2rem;
+    margin-top: 1rem;
+  }
+  .tool-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 13rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #2E8B7C;
+    border-radius: 6px;
+  }
+  .tool-card:hover { border-color: #AAF0BE; }
+  .tool-card h2 { margin: 0 0 0.5rem 0; font-size: 1.4rem; }
+  .tool-card h2 a { text-decoration: none; }
+  .tool-card h2 a::after { content: ""; position: absolute; inset: 0; }
+  .tool-card p { margin: 0 0 0.5rem 0; }
+  .tool-links {
+    margin-top: auto !important;
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 1;
+  }
+  .tool-links a { margin-right: 1rem; }
+  .tool-soon { color: #7CC9A0; }
+</style>
+
+<div class="tool-grid">
+{% for tool in site.data.tools %}
+  <article class="tool-card">
+    <h2><a href="{{ tool.url | relative_url }}">{{ tool.name }}</a></h2>
+    <p>{{ tool.description }}</p>
+    <p class="tool-links">
+      <a href="{{ tool.url | relative_url }}">Open</a>
+      {% if tool.wiki %}<a href="{{ tool.wiki | relative_url }}">Wiki</a>{% else %}<span class="tool-soon">Wiki soon</span>{% endif %}
+    </p>
+  </article>
+{% endfor %}
+</div>
