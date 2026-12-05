@@ -146,7 +146,8 @@
     chord.appendChild(status);
     chord.appendChild(button("Clear selection", function () { selected = []; update(); }));
     chord.lastChild.id = "sk-clear";
-    $("sk-staff-box").insertAdjacentElement("afterend", chord);
+    var dock = document.querySelector(".sk-dock");
+    dock.insertBefore(chord, dock.firstChild);
   }
 
   // ---- Staff ------------------------------------------------------------------
@@ -176,6 +177,8 @@
         clef: low ? "bass" : "treble",
         keys: [keyOf(note, concert ? 0 : 1)],
         duration: "q",
+        auto_stem: true,
+        autoStem: true,
       });
       if (note.name.length > 1) {
         shown.addModifier(new VF.Accidental(note.name.slice(1)), 0);
@@ -436,7 +439,7 @@
       state: page.current.state,
       mode: page.current.mode,
     })));
-    var row = make("p", "Open as a skeleton: ");
+    var row = make("p", "Convert to: ");
     options.forEach(function (option) {
       var label = option.kind + (option.grouping ? " (grouping " + option.grouping + ")" : "");
       var item = button(label + (option.current ? " - current" : ""), function () {
@@ -458,7 +461,7 @@
   // ---- Seeds: a short text code that brings a skeleton back ----------------------
 
   document.head.appendChild(make("style", [
-    "#skeletons-app .sk-seed { display: flex; gap: 0.3rem; margin: 0.3rem 0 0.5rem 0; }",
+    "#skeletons-app .sk-seed { display: flex; gap: 0.3rem; margin: 0.3rem 0 0.5rem 0; padding: 0 4px; }",
     "#skeletons-app .sk-seed input { flex: 1; min-width: 0; font-size: 0.85rem; }",
     "#skeletons-app .sk-seed button { margin: 0; }",
     "#sk-seed-copy { min-width: 4.4rem; }",
@@ -505,14 +508,20 @@
   $("sk-seed-copy").addEventListener("click", function () {
     var field = $("sk-seed");
     var copy = $("sk-seed-copy");
-    field.select();   // if copying is blocked, the seed is selected, ready for Ctrl+C
-    if (!navigator.clipboard) {
-      return;
-    }
-    navigator.clipboard.writeText(field.value).then(function () {
+    function done() {
       copy.textContent = "Copied";
       setTimeout(function () { copy.textContent = "Copy"; }, 1200);
-    }, function () {});
+    }
+    field.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(field.value).then(done, function () {
+        document.execCommand("copy");
+        done();
+      });
+    } else {
+      document.execCommand("copy");
+      done();
+    }
   });
 
   // When the page has finished starting, open the skeleton named in its address.
@@ -579,12 +588,16 @@
   });
 
   // Our handlers are added first, so they wait for the page's own to finish.
-  $("sk-compare").addEventListener("click", function () { setTimeout(showOptions, 0); });
+  $("sk-compare").addEventListener("click", function () {
+    clear($("sk-triad-list"));   // triads and conversions are separate views
+    showOptions();
+  });
   $("sk-generate").addEventListener("click", function () { origin = null; });
   ["sk-triads-simple", "sk-triads-full", "sk-compare"].forEach(function (id) {
     $(id).addEventListener("click", function () {
       if (id !== "sk-compare") {
         plan = null;
+        clear($("sk-open"));
       }
       var stale = $("sk-voicings");
       if (stale) {

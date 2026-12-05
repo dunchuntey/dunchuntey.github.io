@@ -250,7 +250,6 @@
       $("sk-triads-full").addEventListener("click", function () {
         showTriads(false);
       });
-      $("sk-compare").addEventListener("click", showCompare);
       setStatus("");
       window.dispatchEvent(new Event("sk-ready"));
     } catch (error) {

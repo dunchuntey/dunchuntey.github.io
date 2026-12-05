@@ -145,6 +145,18 @@ permalink: /skeletons/
   #skeletons-app pre:empty { display: none !important; }
   #skeletons-app [hidden] { display: none !important; }
 
+
+  /* Triad names and voicings: smaller, in a slightly different tint. */
+  #skeletons-app #sk-triad-list button,
+  #skeletons-app #sk-voicings button {
+    font-size: 0.8rem;
+    padding: 0.1rem 0.4rem;
+    color: #00665A;
+    background: #AAF0E1;
+    border: 1px solid #6FD5C0;
+  }
+
+
   @media (min-width: 801px) {
     #skeletons-app .sk-dock {
       position: sticky;
@@ -198,7 +210,7 @@ permalink: /skeletons/
       </div>
 
       <button id="sk-generate" type="button" aria-label="Generate"><span class="sk-gen-img"></span></button>
-      <label class="sk-check"><input type="checkbox" id="sk-random-kind"> Random nature each time</label>
+      <label class="sk-check"><input type="checkbox" id="sk-random-kind" checked> Randomise nature</label>
       <div class="sk-seed">
         <input id="sk-seed" type="text" placeholder="Seed" spellcheck="false" autocomplete="off" aria-label="Seed">
         <button id="sk-seed-open" type="button">Open</button>
@@ -260,7 +272,7 @@ permalink: /skeletons/
             <button id="sk-triads-full" type="button">Triads (anywhere)</button>
           </span>
           <span class="sk-group">
-            <button id="sk-compare" type="button">Compare</button>
+          <button id="sk-compare" type="button">Convert</button>
           </span>
         </div>
         <div id="sk-triad-list"></div>

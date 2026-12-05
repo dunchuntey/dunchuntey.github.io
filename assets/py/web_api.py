@@ -334,7 +334,11 @@ def triad_order(request):
     def distance(a, b):
         key = (a, b) if a < b else (b, a)
         if key not in gap:
-            gap[key] = min(move(x, y) for x in options[a] for y in options[b])
+            near = min(move(x, y) for x in options[a] for y in options[b])
+            # Two triads on the same root (C major, C minor...) are too easy a
+            # neighbour: keep them for when nothing else is left.
+            same_root = a.split(" ")[0] == b.split(" ")[0]
+            gap[key] = near + (100 if same_root else 0)
         return gap[key]
 
     def score(order):
