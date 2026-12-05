@@ -837,7 +837,7 @@ VARIATIONS = {
     ),
     "schismatic": skeleton_variation(
         "schismatic",
-        "Proceed and retreat as you see fit",
+        "Proceed and retreat on a whim",
         modes=False,
         triads=False,
         compare=False,
