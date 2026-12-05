@@ -173,31 +173,6 @@ def show(request):
     return json.dumps(_describe(params["state"], int(params.get("mode", 1))))
 
 
-def _by_voice_leading(col, found):
-    """The triads as a chain where each one is the nearest to the one before:
-    the fewest semitones moved by its three voices."""
-    import itertools
-    pcs = {
-        key: sorted({inv.pitch_of(col, i) % 12 for i in voicings_of[0]})
-        for key, voicings_of in found.items()
-    }
-
-    def move(a, b):
-        return min(
-            sum(min((x - y) % 12, (y - x) % 12) for x, y in zip(a, order))
-            for order in itertools.permutations(b)
-        )
-
-    remaining = sorted(found, key=lambda t: (t[0], inv.QUALITY_ORDER.index(t[1])))
-    chain = [remaining.pop(0)]
-    while remaining:
-        last = pcs[chain[-1]]
-        nearest = min(remaining, key=lambda t: move(last, pcs[t]))
-        remaining.remove(nearest)
-        chain.append(nearest)
-    return chain
-
-
 def triads(request):
     """The playable triads, each with its voicings as text. `request` is JSON:
     state, mode, adjacent (true for the simple display)."""
@@ -205,7 +180,8 @@ def triads(request):
     _, col = _collections(params["state"], int(params.get("mode", 1)))
     found = inv.find_triads(col, bool(params.get("adjacent")))
     names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
-    ordered = _by_voice_leading(col, found)
+    by_name = {f"{names[root]} {quality}": (root, quality) for root, quality in found}
+    ordered = [by_name[item["name"]] for item in _default_order(col, found, names)]
     return json.dumps([
         {
             "name": f"{names[root]} {quality}",
@@ -293,22 +269,22 @@ def compare_list(request):
             })
     return json.dumps(options)
 
-def triad_order(request):
-    """The triads as a chain that starts at a chosen voicing.
-
-    The order is tidied by trying swaps and moves, then each triad gets the
-    voicing that suits the whole chain. The aim is "total" (fewest semitones
-    moved overall) or "peak" (the smallest biggest step).
-    Returns JSON: a list of {name, voicing}."""
-    params = json.loads(request)
-    _, col = _collections(params["state"], int(params.get("mode", 1)))
-    found = inv.find_triads(col, bool(params.get("adjacent")))
-    names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
+def _voicings_by_name(found, names):
+    """The triads by name: their voicings, and their roots as pitch classes."""
     voicings = {
         f"{names[root]} {quality}": [list(trio) for trio in trios]
         for (root, quality), trios in found.items()
     }
-    peak = params.get("goal") == "peak"
+    roots = {f"{names[root]} {quality}": root for (root, quality) in found}
+    return voicings, roots
+
+
+def _chain(col, voicings, roots, start, first):
+    """The triads as a chain that begins at `start`, voicing number `first`.
+    Returns a list of {name, voicing}."""
+    same_way_cost = 2     # extra cost when two steps in a row go the same way
+    drift_cost = 0.25     # cost per semitone the chord strays from where it began
+    root_way_cost = 4     # extra cost when the roots keep going the same way
 
     def pitches(trio):
         return tuple(sorted(inv.pitch_of(col, i) for i in trio))
@@ -323,10 +299,6 @@ def triad_order(request):
         for k, trio in enumerate(trios):
             shapes.setdefault(pitches(trio), k)
         options[name] = shapes
-
-    start = params["name"]
-    wanted = set(params["voicing"])
-    first = next((k for k, trio in enumerate(voicings[start]) if set(trio) == wanted), 0)
     options[start] = {pitches(voicings[start][first]): first}
 
     gap = {}
@@ -335,16 +307,23 @@ def triad_order(request):
         key = (a, b) if a < b else (b, a)
         if key not in gap:
             near = min(move(x, y) for x in options[a] for y in options[b])
-            # Two triads on the same root (C major, C minor...) are too easy a
+            # Triads on the same root (C major, C minor...) are too easy a
             # neighbour: keep them for when nothing else is left.
             same_root = a.split(" ")[0] == b.split(" ")[0]
             gap[key] = near + (100 if same_root else 0)
         return gap[key]
 
-    def score(order):
-        steps = [distance(a, b) for a, b in zip(order, order[1:])]
-        total, worst = sum(steps), max(steps, default=0)
-        return (worst, total) if peak else (total, worst)
+    def way(a, b):
+        step = (roots[b] - roots[a]) % 12
+        if step > 6:
+            step -= 12
+        return (step > 0) - (step < 0)
+
+    def total(order):
+        cost = sum(distance(a, b) for a, b in zip(order, order[1:]))
+        ways = [way(a, b) for a, b in zip(order, order[1:])]
+        cost += root_way_cost * sum(1 for x, y in zip(ways, ways[1:]) if x and x == y)
+        return cost
 
     # A first order: always the nearest triad next.
     order = [start]
@@ -358,48 +337,73 @@ def triad_order(request):
     improved, passes = True, 0
     while improved and passes < 40:
         improved, passes = False, passes + 1
-        best, n = score(order), len(order)
+        best, n = total(order), len(order)
         for i in range(1, n - 1):
             for j in range(i + 1, n):
                 trial = order[:i] + order[i:j + 1][::-1] + order[j + 1:]
-                if score(trial) < best:
-                    order, best, improved = trial, score(trial), True
+                if total(trial) < best:
+                    order, best, improved = trial, total(trial), True
         for i in range(1, n):
             for j in range(1, n):
                 if i != j:
                     trial = order[:]
                     trial.insert(j, trial.pop(i))
-                    if score(trial) < best:
-                        order, best, improved = trial, score(trial), True
+                    if total(trial) < best:
+                        order, best, improved = trial, total(trial), True
 
-    # The best voicing for each triad, given the whole chain.
-    def extend(cost, step):
-        return (cost[0] + step, max(cost[1], step))
-
-    def rank(cost):
-        return (cost[1], cost[0]) if peak else (cost[0], cost[1])
-
-    history = [{shape: ((0, 0), None) for shape in options[order[0]]}]
+    # The voicing for each triad, chosen with the whole chain in view: small
+    # moves, no long run of steps all going the same way, and no drifting away
+    # from the register the chain began in.
+    begin = next(iter(options[order[0]]))
+    home = sum(begin) / len(begin)
+    history = [{(begin, 0): (0, None)}]
     for name in order[1:]:
         layer = {}
         for shape in options[name]:
-            best = None
-            for before, (cost, _) in history[-1].items():
-                trial = extend(cost, move(before, shape))
-                if best is None or rank(trial) < rank(best[0]):
-                    best = (trial, before)
-            layer[shape] = best
+            drift = drift_cost * abs(sum(shape) / len(shape) - home)
+            for (before, last), (cost, _) in history[-1].items():
+                net = sum(shape) - sum(before)
+                way_now = (net > 0) - (net < 0)
+                extra = same_way_cost if way_now and way_now == last else 0
+                trial = cost + move(before, shape) + extra + drift
+                key = (shape, way_now)
+                if key not in layer or trial < layer[key][0]:
+                    layer[key] = (trial, (before, last))
         history.append(layer)
-    shape = min(history[-1], key=lambda s: rank(history[-1][s][0]))
+    key = min(history[-1], key=lambda k: history[-1][k][0])
     picks = []
     for depth in range(len(order) - 1, -1, -1):
-        picks.append(shape)
-        shape = history[depth][shape][1]
+        picks.append(key[0])
+        key = history[depth][key][1]
     picks.reverse()
-    return json.dumps([
+    return [
         {"name": name, "voicing": options[name][shape]}
         for name, shape in zip(order, picks)
-    ])
+    ]
+
+
+def _default_order(col, found, names):
+    """The order the triads first appear in: a chain from the first triad."""
+    if not found:
+        return []
+    voicings, roots = _voicings_by_name(found, names)
+    first = min(found, key=lambda t: (t[0], inv.QUALITY_ORDER.index(t[1])))
+    start = f"{names[first[0]]} {first[1]}"
+    return _chain(col, voicings, roots, start, 0)
+
+
+def triad_order(request):
+    """The triads as a chain that starts at a chosen voicing, each with the voicing
+    to use for it. JSON: a list of {name, voicing}."""
+    params = json.loads(request)
+    _, col = _collections(params["state"], int(params.get("mode", 1)))
+    found = inv.find_triads(col, bool(params.get("adjacent")))
+    names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
+    voicings, roots = _voicings_by_name(found, names)
+    start = params["name"]
+    wanted = set(params["voicing"])
+    first = next((k for k, trio in enumerate(voicings[start]) if set(trio) == wanted), 0)
+    return json.dumps(_chain(col, voicings, roots, start, first))
 
 def seed(request):
     """The seed (a short text code) of the skeleton on show (JSON: text)."""

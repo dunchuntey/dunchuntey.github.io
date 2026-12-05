@@ -16,7 +16,7 @@
   var data = null;     // {notes, line} of the skeleton on show
   var selected = [];   // numbers of the notes picked by clicking
   var origin = null;   // where "Back" returns to after opening a comparison
-  var plan = null;     // after "Reorder from here": the voicing to use for each triad
+  var plan = null;     // the voicing to use for each triad, once the list is ordered
   var audio = null;
   var host, status, watcher;
   var tabText = "";    // the tab as the program printed it
@@ -587,6 +587,32 @@
     }
   });
 
+  // When the triad list first appears it is already a voice-led chain from its
+  // first triad. Work out which voicing each triad has in that chain.
+  function defaultPlan(adjacent) {
+    var page = window.skeletons;
+    var first = $("sk-triad-list").firstChild;
+    plan = null;
+    if (!first || !page || !page.current) {
+      return;
+    }
+    var request = {
+      state: page.current.state,
+      mode: page.current.mode,
+      adjacent: adjacent,
+    };
+    var found = JSON.parse(page.api.voicings(JSON.stringify(request)))[first.textContent];
+    if (!found) {
+      return;
+    }
+    request.name = first.textContent;
+    request.voicing = found[0];
+    plan = {};
+    JSON.parse(page.api.triad_order(JSON.stringify(request))).forEach(function (item) {
+      plan[item.name] = item.voicing;
+    });
+  }
+
   // Our handlers are added first, so they wait for the page's own to finish.
   $("sk-compare").addEventListener("click", function () {
     clear($("sk-triad-list"));   // triads and conversions are separate views
@@ -598,6 +624,7 @@
       if (id !== "sk-compare") {
         plan = null;
         clear($("sk-open"));
+        setTimeout(function () { defaultPlan(id === "sk-triads-simple"); }, 0);
       }
       var stale = $("sk-voicings");
       if (stale) {
@@ -627,6 +654,22 @@
     Array.prototype.forEach.call(list.children, function (item) {
       item.classList.toggle("sk-on", item.textContent === event.detail.name);
     });
+    // The list on screen is a voice-leading chain from its first triad: use the
+    // voicings that chain was built with, until "Reorder from here" replaces it.
+    var head = list.children.length ? list.children[0].textContent : "";
+    if (!plan && all[head]) {
+      var chain = JSON.parse(page.api.triad_order(JSON.stringify({
+        state: request.state,
+        mode: request.mode,
+        adjacent: request.adjacent,
+        name: head,
+        voicing: all[head][0],
+      })));
+      plan = {};
+      chain.forEach(function (item) {
+        plan[item.name] = item.voicing;
+      });
+    }
     var start = plan && plan[event.detail.name] < found.length ? plan[event.detail.name] : 0;
     var chosen = found.length ? found[start] : null;
     var numbers = [];

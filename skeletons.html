@@ -18,6 +18,7 @@ permalink: /skeletons/
     gap: 1.2rem;
     align-items: start;
   }
+  #skeletons-app #sk-description { min-height: 4.5em; }
   #skeletons-app .sk-layout > *,
   #skeletons-app .sk-stage > * { min-width: 0; }
   #skeletons-app .sk-side {
@@ -164,7 +165,7 @@ permalink: /skeletons/
       z-index: 10;
       background: #00665A;
       border-top: 1px solid #2E8B7C;
-      padding: 0.4rem 0 0.3rem 0;
+      padding: 0.5rem 0 calc(1.1rem + env(safe-area-inset-bottom, 0px)) 0;
     }
   }
   @media (max-width: 1100px) {
