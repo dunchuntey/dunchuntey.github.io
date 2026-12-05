@@ -1,15 +1,24 @@
 # One entry per tool. Add a new tool by copying an entry.
-# "wiki" is optional: leave it out until the wiki page exists.
+#   image:       the picture at the top of the card (keep the files in assets/images/)
+#   image_focus: optional; which part stays visible when the picture is cropped,
+#                e.g. "center 65%" (horizontal vertical)
+#   image_alt:   optional; a description for screen readers
+#   wiki:        optional; leave it out until the wiki page exists
 
 - name: Skeletons
   url: /skeletons/
   description: Unearth and befriend a variety of musical skeletons.
+  image: /assets/images/skeletons.jpg
+  image_focus: center 65%
+  image_alt: Skeletons playing trumpets and drums in a woodcut
 
 # - name: Scale
 #   url: /scale/
 #   description: Searches for skeletons that play several triads of a chosen scale.
+#   image: /assets/images/scale.jpg
 #   wiki: /wiki/scale/
 
 # - name: Inversions
 #   url: /inversions/
 #   description: Mirror and tonal inversions of notes and chords around an axis note.
+#   image: /assets/images/inversions.jpg

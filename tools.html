@@ -7,43 +7,61 @@ permalink: /tools/
   .post-header { display: none; }
   .tool-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: 1.2rem;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1.4rem;
     margin-top: 1rem;
   }
   .tool-card {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 13rem;
-    padding: 1rem 1.1rem;
-    border: 1px solid #2E8B7C;
-    border-radius: 6px;
+    border: 2px solid #AAF0BE;
+    border-radius: 14px;
+    overflow: hidden;
   }
-  .tool-card:hover { border-color: #AAF0BE; }
-  .tool-card h2 { margin: 0 0 0.5rem 0; font-size: 1.4rem; }
+  .tool-card:hover { border-color: #FFE9A6; }
+  .tool-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: #004A41;
+    border-bottom: 2px solid #AAF0BE;
+  }
+  .tool-card:hover .tool-image { border-bottom-color: #FFE9A6; }
+  .tool-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 0.9rem 1.1rem 1rem 1.1rem;
+  }
+  .tool-card h2 { margin: 0 0 0.4rem 0; font-size: 1.4rem; }
   .tool-card h2 a { text-decoration: none; }
   .tool-card h2 a::after { content: ""; position: absolute; inset: 0; }
   .tool-card p { margin: 0 0 0.5rem 0; }
   .tool-links {
-    margin-top: auto !important;
+    margin: auto 0 0 0 !important;
+    padding-top: 0.4rem;
     font-size: 0.9rem;
     position: relative;
     z-index: 1;
   }
-  .tool-links a { margin-right: 1rem; }
   .tool-soon { color: #7CC9A0; }
 </style>
 
 <div class="tool-grid">
 {% for tool in site.data.tools %}
   <article class="tool-card">
-    <h2><a href="{{ tool.url | relative_url }}">{{ tool.name }}</a></h2>
-    <p>{{ tool.description }}</p>
-    <p class="tool-links">
-      <a href="{{ tool.url | relative_url }}">Open</a>
-      {% if tool.wiki %}<a href="{{ tool.wiki | relative_url }}">Wiki</a>{% else %}<span class="tool-soon">Wiki soon</span>{% endif %}
-    </p>
+    {% if tool.image %}
+    <img class="tool-image" src="{{ tool.image | relative_url }}" alt="{{ tool.image_alt | default: '' }}" loading="lazy"{% if tool.image_focus %} style="object-position: {{ tool.image_focus }};"{% endif %}>
+    {% else %}
+    <div class="tool-image"></div>
+    {% endif %}
+    <div class="tool-body">
+      <h2><a href="{{ tool.url | relative_url }}">{{ tool.name }}</a></h2>
+      <p>{{ tool.description }}</p>
+      <p class="tool-links">{% if tool.wiki %}<a href="{{ tool.wiki | relative_url }}">Wiki</a>{% else %}<span class="tool-soon">Wiki soon</span>{% endif %}</p>
+    </div>
   </article>
 {% endfor %}
 </div>
