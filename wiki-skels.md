@@ -15,6 +15,8 @@ The readme for the [initial program](https://github.com/dunchuntey/CS50P-Final-P
 <a id ="quickstart"></a>
 # Quick Start Guide
 
+Upon loading the page you're presented
+
 <a id="what_why_how"></a>
 # What, Why, How
 
