@@ -15,7 +15,7 @@ The readme for the [initial program](https://github.com/dunchuntey/CS50P-Final-P
 <a id ="quickstart"></a>
 # Quick Start Guide
 
-Upon loading the page you're presented
+Upon loading the page you're presented with what should be a fairly tempting, large button called "Generate". Feel free to press it.
 
 <a id="what_why_how"></a>
 # What, Why, How

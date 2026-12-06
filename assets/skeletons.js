@@ -145,7 +145,7 @@
         return [kind.id, kind.id.charAt(0).toUpperCase() + kind.id.slice(1)];
       })
     );
-    $("sk-kind").selectedIndex = Math.floor(Math.random() * kinds.length);
+    $("sk-kind").value = "reprobate";
     $("sk-kind").addEventListener("change", updateFields);
     $("sk-generate").addEventListener("click", generate);
     updateFields();
