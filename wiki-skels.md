@@ -15,7 +15,18 @@ The readme for the [initial program](https://github.com/dunchuntey/CS50P-Final-P
 <a id ="quickstart"></a>
 # Quick Start Guide
 
-Upon loading the page you're presented with what should be a fairly tempting, large button called "Generate". Feel free to press it.
+Upon loading the page you're presented with what should be a fairly tempting, large Generate button underneath a dropdown menu with "Reprobate" selected. The rest can be ignored for now, so feel free to press the big button. You should now see notation and tablature for an algorithmically generated pitch set, along with several controls:
+"Play line" plays the pitch set from lowest note to highest.
+"Stop" stops playback
+"Play chord" plays the chord you have created (more on that below)
+"Display" provides options allowing you to choose your preferred staff, playback sound, and notation type(s).
+
+Pressing on any of the notes on the staff or tablature previews and selects or deselects those notes, allowing you to build chords with the available notes and play that chord back with the "Play chord" button. The notes you've selected can be deselected all at once by clicking the "Clear selection" button at the bottom right.
+A note on tab vs staff note selection behaviour: only one note per "string" can be chosen when selecting notes on the tablature, to represent what would actually be playable on a 6-string guitar.
+There is no such limitation on the staff.
+
+Below the notation you have access to Modes and the Triad tool.
+
 
 <a id="what_why_how"></a>
 # What, Why, How
