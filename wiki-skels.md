@@ -21,9 +21,16 @@ The readme for the [initial program](https://github.com/dunchuntey/CS50P-Final-P
 <a id="what"></a>
 ## What
 
-The original kernel that would eventually lead to the construction of this tool appeared very early in my career as a guitarist. Indeed, most string instruments, fretted or not, are generous enough to provide us with the ability to move phsyical patterns around the fingerboard for quick access to scales, chords, and other sounds that, on a more discriminating instrument, would only be available upon acquiring further, pesky knowledge. Learn the/a pattern for an A minor pentatonic
+The original kernel that would eventually lead to the construction of this tool appeared very early in my career as a guitarist while essentially noodling and, I believe in retrospect, unconsciously trying to satisfy a desire to create or experience patterns that weren't those I knew I was expected to learn.
 
-<!-- All natures other than the retrobate and flagellant, which I consider to be the purest expression of the skeleton idea, were added purely out of intellectual curiosity. Tending to prefer having options taken away from me rather than provided  -->
+Indeed, most string instruments, fretted or not, are generously approachable enough to provide us with the ability to move phsyical patterns around the fingerboard for quick access to scales, chords, and other sounds that, on a more discriminating instrument, would only be available on acquisition of both further knowledge and technical ability. On the guitar, learn the/a pattern for an A minor pentatonic over one octave starting on your low E string and you can start that pattern anywhere else on that string to play the same scale in all other keys. Move it onto the A string and you get the same instant gratification. But start that same pattern on the D string, even starting on the A there, and something strange happens, suddenly it doesn't sound right and you have to start thinking again.
+
+Some part of my brain wanted to combine a desire to not study with a desire to have to think.
+
+<!-- original skeleton reprobate_2_5_s_0.4.5.7-->
+
+<!-- Natures other than the retrobate and flagellant were gradually added purely out of a desire to do more than necessary — to refine by adding rather than taking away — so they're only available here for posterity. The retrobate and flagellant are ultimately the purest, or most honest, expression of the original concept. Frankly, they also provide the most interesting results, in my opinion, with subsequent supposed expansions of the idea tending only to nurse neurotic maximalist proclivities.
+Even the triad-finding functions almost seem a step too far into the land of too much, but I feel they're more of an accessory to the beast rather than an extra unwieldy appendage — a tool for the user and not a core part of the idea itself — so I decided they could stay. I had considered developing the voice-led triad list idea further with options for finding and moving through chunks of harmony drawing inspiration from organum triplum and organum quadruplum, but this felt too much like trying to algorithmically arrive at creativity; a slippery slope to say the least. -->
 
 <a id="why"></a>
 ## Why
