@@ -33,7 +33,7 @@ permalink: /skeletons/
   #skeletons-app #sk-generate {
     display: block;
     width: 100%;
-    margin: 0.5rem 0 0.3rem 0;
+    margin: 0 0 0.6rem 0;
     padding: 0.45rem 1rem;
     font-size: 1.05rem;
     font-weight: bold;
@@ -52,7 +52,7 @@ permalink: /skeletons/
   @media (max-width: 800px) {
     #skeletons-app .sk-gen-img { height: 2.2rem; }
   }
-  #skeletons-app label.sk-check { display: block; width: auto; margin: 0 0 0.5rem 0; cursor: pointer; }
+  #skeletons-app label.sk-check { display: block; width: auto; margin: 0.4rem 0 0.5rem 0; cursor: pointer; }
   #skeletons-app .sk-options summary { cursor: pointer; color: #7CC9A0; font-size: 0.9rem; }
   #skeletons-app .sk-options-body { margin-top: 0.4rem; }
   #skeletons-app .sk-row { margin: 0.25rem 0; }
@@ -202,13 +202,14 @@ permalink: /skeletons/
 
   <div class="sk-layout">
     <div id="sk-controls" class="sk-side" hidden>
+      <button id="sk-generate" type="button" aria-label="Generate"><span class="sk-gen-img"></span></button>
+
       <div class="sk-box">
         <span class="sk-name">Nature</span>
         <select id="sk-kind"></select>
         <p id="sk-description" class="sk-hint"></p>
       </div>
 
-      <button id="sk-generate" type="button" aria-label="Generate"><span class="sk-gen-img"></span></button>
       <label class="sk-check"><input type="checkbox" id="sk-random-kind"> Randomise nature</label>
       <div class="sk-seed">
         <input id="sk-seed" type="text" placeholder="Seed" spellcheck="false" autocomplete="off" aria-label="Seed">
