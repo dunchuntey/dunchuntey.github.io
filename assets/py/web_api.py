@@ -34,10 +34,13 @@ import skeletons_rehash as sk  # noqa: E402
 # The natures the page offers (the others stay in the program).
 OFFERED = ("reprobate", "flagellant")
 
-# What "random" means on the page: these groupings, and lengths in this range
-# (where they fit). The program's own random choices are left as they are.
-DEFAULT_GROUPINGS = (2, 3)
-DEFAULT_LENGTHS = (3, 6)
+# What "random" means on the page: any grouping and any length that fits, but
+# leaning towards these groupings and lengths. The bias is a weight: a favoured
+# value is this many times as likely as one that is not. (1 = no bias at all.)
+# The program's own random choices are left as they are.
+FAVOURED_GROUPINGS = (2, 3)
+FAVOURED_LENGTHS = (3, 6)
+BIAS = 4
 
 # Which settings each kind takes.
 FIELDS = {
@@ -51,8 +54,8 @@ FIELDS = {
 
 # What the length field accepts, for the hint under it.
 LENGTH_HINTS = {
-    "reprobate": "2-4, 2-8 or 3-12 for groupings 1, 2 or 3",
-    "flagellant": "2-4, 2-8 or 3-12 for groupings 1, 2 or 3",
+    "reprobate": "2-4, 2-8 or 3-11 for groupings 1, 2 or 3",
+    "flagellant": "2-4, 2-8 or 3-11 for groupings 1, 2 or 3",
     "penitent": "2-4, 2-8 or 3-12 for groupings 1, 2 or 3",
     "zealot": "2 to 13",
     "schismatic": f"{sk.MELODY_LENGTHS[0]} to {sk.MELODY_LENGTHS[1]}",
@@ -156,19 +159,26 @@ def kinds_info():
 
 
 def _page_defaults(grouping, length):
-    """Fill in blank grouping and length the way the page wants: grouping 2 or 3,
-    length 3 to 6 (where they fit). Anything the person typed is left alone."""
+    """Fill in a blank grouping and length: random, but leaning towards the
+    favoured ones. Anything the person typed is left alone."""
+    def pick(values, favoured):
+        weights = [BIAS if favoured(v) else 1 for v in values]
+        return random.choices(values, weights)[0]
+
     try:
         if grouping is None:
             fits = [
                 g for g in sorted(sk.LENGTH_RANGES)
                 if length is None or sk.LENGTH_RANGES[g][0] <= int(length) <= sk.LENGTH_RANGES[g][1]
             ]
-            grouping = str(random.choice([g for g in fits if g in DEFAULT_GROUPINGS] or fits)) if fits else None
+            if fits:
+                grouping = str(pick(fits, lambda g: g in FAVOURED_GROUPINGS))
         if length is None and grouping is not None and int(grouping) in sk.LENGTH_RANGES:
             lo, hi = sk.LENGTH_RANGES[int(grouping)]
-            low, high = max(lo, DEFAULT_LENGTHS[0]), min(hi, DEFAULT_LENGTHS[1])
-            length = str(random.randint(low, high) if low <= high else random.randint(lo, hi))
+            length = str(pick(
+                list(range(lo, hi + 1)),
+                lambda n: FAVOURED_LENGTHS[0] <= n <= FAVOURED_LENGTHS[1],
+            ))
     except ValueError:
         pass  # not a number: the program gives its own message
     return grouping, length
