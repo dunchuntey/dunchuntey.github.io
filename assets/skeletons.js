@@ -114,7 +114,7 @@
   }
 
   // The start notes: from the open low E (fret 0) up to fret 17, named by the
-  // Note names choice. Nothing below the open string.
+  // Symbols choice. Nothing below the open string.
   function startNoteLabel(fret) {
     var pitch = OPEN_STRING_PITCH + fret;
     var names = $("sk-shflat").value === "b" ? FLAT_NAMES : SHARP_NAMES;

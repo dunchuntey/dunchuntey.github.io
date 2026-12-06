@@ -31,9 +31,6 @@ except ImportError:
 import inversions as inv  # noqa: E402
 import skeletons_rehash as sk  # noqa: E402
 
-# The natures the page offers (the others stay in the program).
-OFFERED = ("reprobate", "flagellant")
-
 # What "random" means on the page: any grouping and any length that fits, but
 # leaning towards these groupings and lengths. The bias is a weight: a favoured
 # value is this many times as likely as one that is not. (1 = no bias at all.)
@@ -41,6 +38,9 @@ OFFERED = ("reprobate", "flagellant")
 FAVOURED_GROUPINGS = (2, 3)
 FAVOURED_LENGTHS = (3, 6)
 BIAS = 4
+
+# The natures the page offers (the others stay in the program).
+OFFERED = tuple(kind for kind in sk.KINDS if kind != "schismatic")
 
 # Which settings each kind takes.
 FIELDS = {
@@ -193,7 +193,10 @@ def generate(request):
     length_in = _blank(params.get("length"))
     try:
         for _ in range(sk.MAX_ATTEMPTS if not (grouping_in and length_in) else 1):
-            grouping_try, length_try = _page_defaults(grouping_in, length_in)
+            if "grouping" in FIELDS[kind]:
+                grouping_try, length_try = _page_defaults(grouping_in, length_in)
+            else:  # the other natures keep the program's own random choices
+                grouping_try, length_try = grouping_in, length_in
             args = argparse.Namespace(
                 fret=_blank(params.get("fret")) or "r",
                 grouping=grouping_try or "r",
@@ -322,7 +325,9 @@ def compare_list(request):
     _, col = _collections(state, int(params.get("mode", 1)))
     pattern, start_fret = col.meta["skeleton"], col.meta["start_fret"]
     options = []
-    for kind in OFFERED:
+    for kind in sk.KINDS:
+        if kind in sk.MELODIC:
+            continue
         groupings = (None,) if kind in sk.NO_GROUPING else sorted(sk.LENGTH_RANGES)
         seen = set()
         for grouping in groupings:
