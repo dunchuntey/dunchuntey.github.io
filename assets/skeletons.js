@@ -150,6 +150,7 @@
     $("sk-generate").addEventListener("click", generate);
     updateFields();
     $("sk-controls").hidden = false;
+    $("sk-start").hidden = false;
   }
 
   function readParams() {
@@ -180,6 +181,8 @@
 
   function render(result) {
     current = { state: result.state, mode: result.mode };
+    $("sk-start").hidden = true;
+    $("sk-generate").classList.remove("sk-first");
     $("sk-output").hidden = false;
     $("sk-tab").textContent = result.text;
     renderModes(result.modes);
@@ -235,9 +238,11 @@
       list.appendChild(make("p", "No playable triad in this skeleton with that display."));
       return;
     }
-    triads.forEach(function (triad) {
+    triads.forEach(function (triad, position) {
       var button = make("button", triad.name);
       button.type = "button";
+      button.title = "Show " + triad.name + " on the staff and tab (triad " +
+        (position + 1) + " of " + triads.length + ")";
       button.addEventListener("click", function () {
         $("sk-triad-text").textContent = triad.text;
         window.dispatchEvent(new CustomEvent("sk-triad", {

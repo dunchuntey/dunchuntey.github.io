@@ -18,7 +18,7 @@
   var origin = null;   // where "Back" returns to after opening a comparison
   var plan = null;     // the voicing to use for each triad, once the list is ordered
   var audio = null;
-  var host, status, watcher;
+  var host, status, watcher, playChordButton;
   var tabText = "";    // the tab as the program printed it
 
   function load() {
@@ -57,8 +57,11 @@
     }
   }
 
-  function button(label, action) {
+  function button(label, action, title) {
     var element = make("button", label, { type: "button" });
+    if (title) {
+      element.title = title;
+    }
     element.addEventListener("click", action);
     return element;
   }
@@ -107,11 +110,18 @@
       "#sk-chord span { flex: 1; }",
     ].join("\n")));
     var play = $("sk-play");
-    play.appendChild(button("Play line", playLine));
-    play.appendChild(button("Stop", stopAll));
-    play.appendChild(button("Play chord", function () { playChord(selected); }));
+    play.appendChild(button("Play line", playLine, "Play the skeleton note by note"));
+    play.appendChild(button("Stop", stopAll, "Stop the sound"));
+    playChordButton = button("Play chord", function () {
+      if (!selected.length) {
+        nudge();   // nothing to play yet: point at the instruction
+        return;
+      }
+      playChord(selected);
+    });
+    play.appendChild(playChordButton);
     var display = make("details", "", { className: "sk-display" });
-    display.appendChild(make("summary", "Display"));
+    display.appendChild(make("summary", "Display", { title: "Change the staff layout, the sound, and what is shown" }));
     var pop = make("div", "", { className: "sk-pop" });
     pop.appendChild(choice("layout", "Staff", [
       ["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"],
@@ -144,10 +154,20 @@
     var chord = make("p", "", { id: "sk-chord" });
     status = make("span", "Click notes on staff or tab to make a chord.");
     chord.appendChild(status);
-    chord.appendChild(button("Clear selection", function () { selected = []; update(); }));
+    chord.appendChild(button("Clear selection", function () { selected = []; update(); }, "Deselect every note"));
     chord.lastChild.id = "sk-clear";
-    var dock = document.querySelector(".sk-dock");
-    dock.insertBefore(chord, dock.firstChild);
+    // The instruction sits right under the play buttons, where it is seen.
+    $("sk-play").insertAdjacentElement("afterend", chord);
+    showSelection();
+  }
+
+  // Flash the chord instruction (used when Play chord is pressed with no notes).
+  function nudge() {
+    var chord = $("sk-chord");
+    chord.classList.remove("sk-nudge");
+    void chord.offsetWidth;   // restart the animation
+    chord.classList.add("sk-nudge");
+    setTimeout(function () { chord.classList.remove("sk-nudge"); }, 1300);
   }
 
   // ---- Staff ------------------------------------------------------------------
@@ -221,6 +241,9 @@
       hit.setAttribute("y", box.y - 9);
       hit.setAttribute("width", box.width + 14);
       hit.setAttribute("height", box.height + 18);
+      var tip = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      tip.textContent = "Click to add or remove this note from the chord";
+      hit.appendChild(tip);
       hit.addEventListener("click", function () { toggle(item.index); });
       element.ownerSVGElement.appendChild(hit);
     });
@@ -256,8 +279,18 @@
     host.style.minHeight = "";
   }
 
-  function update() {
+  // What the selection changes outside the notation: Clear selection, and Play
+  // chord (dimmed while no note is picked).
+  function showSelection() {
     $("sk-clear").style.visibility = selected.length ? "visible" : "hidden";
+    playChordButton.classList.toggle("sk-idle", !selected.length);
+    playChordButton.title = selected.length
+      ? "Play the " + selected.length + " selected note" + (selected.length === 1 ? "" : "s") + " together"
+      : "First click notes on the staff or the tab, then press this to hear them together";
+  }
+
+  function update() {
+    showSelection();
     draw();
     paintTab();
   }
@@ -310,7 +343,10 @@
         }
         fragment.appendChild(document.createTextNode(line.slice(last, at)));
         var on = selected.indexOf(index) !== -1;
-        var span = make("span", digits, { className: "sk-tabnum" + (on ? " sk-tabsel" : "") });
+        var span = make("span", digits, {
+          className: "sk-tabnum" + (on ? " sk-tabsel" : ""),
+          title: "Click to add or remove this note from the chord",
+        });
         span.dataset.note = index;
         fragment.appendChild(span);
         last = at + digits.length;
@@ -446,6 +482,9 @@
         origin = origin || { state: page.current.state, mode: page.current.mode };
         open(option.state, 1);
       });
+      item.title = option.current
+        ? "This skeleton is already shown as this nature"
+        : "Show this same skeleton as a " + option.kind;
       item.disabled = option.current;
       row.appendChild(item);
     });
@@ -557,7 +596,7 @@
     var title = state.kind.charAt(0).toUpperCase() + state.kind.slice(1);
     back.appendChild(make("strong", title + " "));
     if (origin) {
-      back.appendChild(button("\u2190 Back to " + origin.state.kind, goBack));
+      back.appendChild(button("\u2190 Back to " + origin.state.kind, goBack, "Return to the skeleton you converted from"));
     }
     clear($("sk-open"));
     tabText = $("sk-tab").textContent;
@@ -689,12 +728,13 @@
     }
 
     found.forEach(function (voicing, n) {
-      var item = button(String(n + 1), function () { choose(n); });
+      var item = button(String(n + 1), function () { choose(n); },
+        "Way " + (n + 1) + " of " + found.length + " to play this triad: click to select and hear it");
       numbers.push(item);
       row.appendChild(item);
     });
     if (found.length) {
-      row.appendChild(button("Reorder from here", function () {
+      var reorder = button("Reorder from here", function () {
         request.name = event.detail.name;
         request.voicing = chosen;
         var order = JSON.parse(page.api.triad_order(JSON.stringify(request)));
@@ -711,10 +751,11 @@
             list.appendChild(byName[item.name]);
           }
         });
-      }));
+      }, "Reorder the triads, starting from this one and this way of playing it, so each moves smoothly to the next");
+      row.appendChild(reorder);
       row.appendChild(button("Reset order", function () {
         $(event.detail.adjacent ? "sk-triads-simple" : "sk-triads-full").click();
-      }));
+      }, "Go back to the triads as first listed (the start triad is chosen again)"));
     }
     list.insertAdjacentElement("afterend", row);
     if (found.length) {
