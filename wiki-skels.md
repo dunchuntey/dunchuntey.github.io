@@ -23,9 +23,9 @@ The readme for the [initial program](https://github.com/dunchuntey/CS50P-Final-P
 
 The original kernel that would eventually lead to the construction of this tool appeared very early in my career as a guitarist while essentially noodling and, I believe in retrospect, unconsciously trying to satisfy a desire to create or experience patterns that weren't those I knew I was expected to learn.
 
-Indeed, most string instruments, fretted or not, are generously approachable enough to provide us with the ability to move phsyical patterns around the fingerboard for quick access to scales, chords, and other sounds that, on a more discriminating instrument, would only be available on acquisition of both further knowledge and technical ability. On the guitar, learn the/a pattern for an A minor pentatonic over one octave starting on your low E string and you can start that pattern anywhere else on that string to play the same scale in all other keys. Move it onto the A string and you get the same instant gratification. But start that same pattern on the D string, even starting on the A there, and something strange happens, suddenly it doesn't sound right and you have to start thinking again.
+Indeed, most string instruments, fretted or not, are generously approachable enough to provide us with the ability to move physical patterns around the fingerboard for quick access to scales, chords, and other sounds that, on a more discriminating instrument, would only be available on acquisition of both further knowledge and technical ability. On, e.g., the guitar, learn the/a pattern for an A minor pentatonic over one octave starting on your low E string and you can start that pattern anywhere else on that string to play the same scale in all other keys. Move it onto the A string and you get the same instant gratification. But start that same pattern on the D string, even starting on the A there, and something strange happens, suddenly it doesn't sound right and you have to start thinking again.
 
-Some part of my brain wanted to combine a desire to not study with a desire to have to think.
+
 
 <!-- original skeleton reprobate_2_5_s_0.4.5.7-->
 

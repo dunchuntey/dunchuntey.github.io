@@ -37,7 +37,7 @@ import skeletons_rehash as sk  # noqa: E402
 # The program's own random choices are left as they are.
 FAVOURED_GROUPINGS = (2, 3)
 FAVOURED_LENGTHS = (3, 6)
-BIAS = 4
+BIAS = 6
 
 # The natures the page offers (the others stay in the program).
 OFFERED = tuple(kind for kind in sk.KINDS if kind != "schismatic")
