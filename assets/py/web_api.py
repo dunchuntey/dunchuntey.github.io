@@ -84,6 +84,17 @@ def _collections(state, mode):
     return base, base.mode_of(mode)
 
 
+def _mode_tip(mode):
+    """The tooltip of a mode button: its numbers and its start note."""
+    pattern = mode.meta.get("skeleton")
+    if pattern is None:
+        return inv.mode_summary(mode)
+    names = sk.FLATS if mode.meta.get("shflat") == "b" else sk.SHARPS
+    pitch = sk.OPEN_PITCHES[0] + mode.meta["start_fret"]
+    note = names[pitch % 12] + str(pitch // 12 - 1)
+    return f"{', '.join(map(str, pattern))}  (start note {note})"
+
+
 def _tidy(text):
     """The tab and the notes, without the starting fret, the kind's setting
     line or the skeleton's numbers (those belong on the info page)."""
@@ -118,7 +129,7 @@ def _describe(state, mode=1):
     modes = []
     if variation.list_modes:
         modes = [
-            {"n": n, "roman": inv.roman(n), "pattern": inv.mode_summary(m)}
+            {"n": n, "roman": inv.roman(n), "pattern": _mode_tip(m)}
             for n, m in inv.possible_modes(base).items()
         ]
     return {
@@ -437,11 +448,12 @@ def _chain(col, voicings, roots, start, first):
 
 
 def _default_order(col, found, names):
-    """The order the triads first appear in: a chain from the first triad."""
+    """The order the triads first appear in: a chain from one of them, chosen at
+    random each time, with its first voicing."""
     if not found:
         return []
     voicings, roots = _voicings_by_name(found, names)
-    first = min(found, key=lambda t: (t[0], inv.QUALITY_ORDER.index(t[1])))
+    first = random.choice(sorted(found, key=lambda t: (t[0], inv.QUALITY_ORDER.index(t[1]))))
     start = f"{names[first[0]]} {first[1]}"
     return _chain(col, voicings, roots, start, 0)
 
