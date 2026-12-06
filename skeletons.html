@@ -18,7 +18,7 @@ permalink: /skeletons/
     gap: 1.2rem;
     align-items: start;
   }
-  #skeletons-app #sk-description { min-height: 4.5em; }
+  #skeletons-app #sk-description { min-height: 3.1em; margin-bottom: 0; }
   #skeletons-app .sk-layout > *,
   #skeletons-app .sk-stage > * { min-width: 0; }
   #skeletons-app .sk-side {
@@ -55,8 +55,6 @@ permalink: /skeletons/
   #skeletons-app label.sk-check { display: block; width: auto; margin: 0 0 0.5rem 0; cursor: pointer; }
   #skeletons-app .sk-options summary { cursor: pointer; color: #7CC9A0; font-size: 0.9rem; }
   #skeletons-app .sk-options-body { margin-top: 0.4rem; }
-  #skeletons-app .sk-sub { margin-top: 0.8rem; }
-  #skeletons-app .sk-sub summary { cursor: pointer; color: #5F9F86; font-size: 0.8rem; }
   #skeletons-app .sk-row { margin: 0.25rem 0; }
   #skeletons-app label { display: inline-block; width: 7.5rem; font-size: 0.9rem; }
   #skeletons-app .sk-row select,
@@ -220,8 +218,12 @@ permalink: /skeletons/
       <p id="sk-message" class="sk-error" hidden></p>
 
       <details class="sk-options">
-        <summary>Options (all random by default)</summary>
+        <summary>Options</summary>
         <div class="sk-options-body">
+          <div class="sk-row" id="sk-row-fret">
+            <label for="sk-fret">Start note</label>
+            <select id="sk-fret"></select>
+          </div>
           <div class="sk-row" id="sk-row-length">
             <label for="sk-length">Length</label>
             <input id="sk-length" type="text" size="4" placeholder="random">
@@ -231,26 +233,10 @@ permalink: /skeletons/
             <label for="sk-grouping">Grouping</label>
             <select id="sk-grouping"></select>
           </div>
-          <div class="sk-row" id="sk-row-interval">
-            <label for="sk-interval">Largest step</label>
-            <input id="sk-interval" type="text" size="4" placeholder="4">
-            <span class="sk-hint">(semitones, 1 to 12)</span>
-          </div>
           <div class="sk-row">
-            <label for="sk-shflat">Note names</label>
+            <label for="sk-shflat">Symbols</label>
             <select id="sk-shflat"></select>
           </div>
-          <details class="sk-sub">
-            <summary>Guitar</summary>
-            <div class="sk-row" id="sk-row-fret">
-              <label for="sk-fret">Start fret</label>
-              <select id="sk-fret"></select>
-            </div>
-            <div class="sk-row" id="sk-row-string">
-              <label for="sk-string">Start string</label>
-              <select id="sk-string"></select>
-            </div>
-          </details>
         </div>
       </details>
     </div>
@@ -271,6 +257,7 @@ permalink: /skeletons/
           <span class="sk-group">
             <button id="sk-triads-simple" type="button">Triads (adjacent)</button>
             <button id="sk-triads-full" type="button">Triads (anywhere)</button>
+            <select id="sk-triad-kinds" aria-label="Triad types"></select>
           </span>
           <span class="sk-group">
           <button id="sk-compare" type="button">Convert</button>

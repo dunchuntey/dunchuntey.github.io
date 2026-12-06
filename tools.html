@@ -35,8 +35,6 @@ permalink: /tools/
     flex-direction: column;
     flex: 1;
     padding: 0.9rem 1.1rem 1rem 1.1rem;
-    border-top: 2px solid #AAF0BE;
-    transition: border-color 0.35s ease;
   }
   .tool-card h2 { margin: 0 0 0.4rem 0; font-size: 1.4rem; }
   .tool-card h2 a { text-decoration: none; }
@@ -59,10 +57,9 @@ permalink: /tools/
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
     .tool-card:hover .tool-image { transform: scale(var(--zoom)); }
-    .tool-card:hover .tool-body { border-top-color: #FFE9A6; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tool-card, .tool-image, .tool-body { transition: none; }
+    .tool-card, .tool-image { transition: none; }
     .tool-card:hover, .tool-card:hover .tool-image { transform: none; }
   }
 </style>

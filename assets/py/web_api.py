@@ -9,6 +9,7 @@ import contextlib
 import io
 import json
 import os
+import random
 import sys
 import types
 
@@ -29,6 +30,14 @@ except ImportError:
 
 import inversions as inv  # noqa: E402
 import skeletons_rehash as sk  # noqa: E402
+
+# The natures the page offers (the others stay in the program).
+OFFERED = ("reprobate", "flagellant")
+
+# What "random" means on the page: these groupings, and lengths in this range
+# (where they fit). The program's own random choices are left as they are.
+DEFAULT_GROUPINGS = (2, 3)
+DEFAULT_LENGTHS = (3, 6)
 
 # Which settings each kind takes.
 FIELDS = {
@@ -131,8 +140,27 @@ def kinds_info():
             "fields": FIELDS[kind],
             "length_hint": LENGTH_HINTS.get(kind, ""),
         }
-        for kind in sk.KINDS
+        for kind in OFFERED
     ])
+
+
+def _page_defaults(grouping, length):
+    """Fill in blank grouping and length the way the page wants: grouping 2 or 3,
+    length 3 to 6 (where they fit). Anything the person typed is left alone."""
+    try:
+        if grouping is None:
+            fits = [
+                g for g in sorted(sk.LENGTH_RANGES)
+                if length is None or sk.LENGTH_RANGES[g][0] <= int(length) <= sk.LENGTH_RANGES[g][1]
+            ]
+            grouping = str(random.choice([g for g in fits if g in DEFAULT_GROUPINGS] or fits)) if fits else None
+        if length is None and grouping is not None and int(grouping) in sk.LENGTH_RANGES:
+            lo, hi = sk.LENGTH_RANGES[int(grouping)]
+            low, high = max(lo, DEFAULT_LENGTHS[0]), min(hi, DEFAULT_LENGTHS[1])
+            length = str(random.randint(low, high) if low <= high else random.randint(lo, hi))
+    except ValueError:
+        pass  # not a number: the program gives its own message
+    return grouping, length
 
 
 def generate(request):
@@ -140,25 +168,36 @@ def generate(request):
     interval, shflat. A blank setting means random (or the default)."""
     params = json.loads(request)
     kind = params["kind"]
-    args = argparse.Namespace(
-        fret=_blank(params.get("fret")) or "r",
-        grouping=_blank(params.get("grouping")) or "r",
-        length=_blank(params.get("length")),
-        string=_blank(params.get("string")),
-        interval=_blank(params.get("interval")),
-        shflat=params.get("shflat") or "#",
-        rotation="1",
-    )
+    grouping_in = _blank(params.get("grouping"))
+    length_in = _blank(params.get("length"))
     try:
-        skeleton, grouping, start_fret = sk.generate_skeleton(args, kind)
+        for _ in range(sk.MAX_ATTEMPTS if not (grouping_in and length_in) else 1):
+            grouping_try, length_try = _page_defaults(grouping_in, length_in)
+            args = argparse.Namespace(
+                fret=_blank(params.get("fret")) or "r",
+                grouping=grouping_try or "r",
+                length=length_try,
+                string=_blank(params.get("string")),
+                interval=_blank(params.get("interval")),
+                shflat=params.get("shflat") or "#",
+                rotation="1",
+            )
+            try:
+                skeleton, grouping, start_fret = sk.generate_skeleton(args, kind)
+                break
+            except SystemExit as error:
+                last_error = error
+        else:
+            raise last_error
     except SystemExit as error:
         import re
-        names = {"g": "string grouping", "l": "length", "f": "start fret", "i": "largest step"}
+        names = {"g": "string grouping", "l": "length", "f": "start note", "i": "largest step"}
         text = re.sub(
             r"(?<![\w-])-([glfi])(?![\w-])",
             lambda match: names[match.group(1)],
             str(error),
         )
+        text = text.replace("length, start note or largest step values", "length or start note values")
         return json.dumps({"error": text})
     state = {
         "kind": kind, "skeleton": skeleton, "grouping": grouping,
@@ -173,12 +212,29 @@ def show(request):
     return json.dumps(_describe(params["state"], int(params.get("mode", 1))))
 
 
+def _is_plain(col, root, trios):
+    """True for a major or a minor triad, judged by its notes (not by its name)."""
+    shape = {(inv.pitch_of(col, i) - root) % 12 for i in next(iter(trios))}
+    return shape in ({0, 4, 7}, {0, 3, 7})
+
+
+def _find(col, params):
+    """The playable triads. With "plain" in the request: major and minor only."""
+    found = inv.find_triads(col, bool(params.get("adjacent")))
+    if params.get("plain"):
+        found = {
+            key: trios for key, trios in found.items()
+            if _is_plain(col, key[0], trios)
+        }
+    return found
+
+
 def triads(request):
     """The playable triads, each with its voicings as text. `request` is JSON:
     state, mode, adjacent (true for the simple display)."""
     params = json.loads(request)
     _, col = _collections(params["state"], int(params.get("mode", 1)))
-    found = inv.find_triads(col, bool(params.get("adjacent")))
+    found = _find(col, params)
     names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
     by_name = {f"{names[root]} {quality}": (root, quality) for root, quality in found}
     ordered = [by_name[item["name"]] for item in _default_order(col, found, names)]
@@ -228,7 +284,7 @@ def voicings(request):
     """Each playable triad with its voicings, as lists of note numbers (JSON)."""
     params = json.loads(request)
     _, col = _collections(params["state"], int(params.get("mode", 1)))
-    found = inv.find_triads(col, bool(params.get("adjacent")))
+    found = _find(col, params)
     names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
     return json.dumps({
         f"{names[root]} {quality}": [
@@ -245,9 +301,7 @@ def compare_list(request):
     _, col = _collections(state, int(params.get("mode", 1)))
     pattern, start_fret = col.meta["skeleton"], col.meta["start_fret"]
     options = []
-    for kind in sk.KINDS:
-        if kind in sk.MELODIC:
-            continue
+    for kind in OFFERED:
         groupings = (None,) if kind in sk.NO_GROUPING else sorted(sk.LENGTH_RANGES)
         seen = set()
         for grouping in groupings:
@@ -397,7 +451,7 @@ def triad_order(request):
     to use for it. JSON: a list of {name, voicing}."""
     params = json.loads(request)
     _, col = _collections(params["state"], int(params.get("mode", 1)))
-    found = inv.find_triads(col, bool(params.get("adjacent")))
+    found = _find(col, params)
     names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
     voicings, roots = _voicings_by_name(found, names)
     start = params["name"]
@@ -430,6 +484,8 @@ def _parse_seed(text):
     kind, grouping, fret, names, pattern = parts[:5]
     if kind not in sk.KINDS:
         raise ValueError("Unknown nature: " + kind)
+    if kind not in OFFERED:
+        raise ValueError("The nature " + kind + " is not offered on the page")
     try:
         grouping = None if grouping == "x" else int(grouping)
         fret = int(fret)

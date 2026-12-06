@@ -6,16 +6,21 @@
   var PYODIDE_HOME = "/home/pyodide/";
   var PY_FILES = ["skeletons_rehash.py", "inversions.py", "web_api.py"];
   var OPTIONAL_FILES = ["tonal_inversion_2_0.py"]; // used when it is on the site
-  var FIELD_IDS = ["fret", "grouping", "length", "string", "interval"];
+  var FIELD_IDS = ["fret", "grouping", "length"];
+  var OPEN_STRING_PITCH = 40; // the low E string, for the start notes
+  var SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  var FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 
   var app = document.getElementById("skeletons-app");
   var api = null; // the Python bridge (web_api.py)
   var kinds = [];
   var current = null; // {state, mode} of the skeleton on show
+  var lastTriads = null; // the id of the triads button used last
 
   window.skeletons = {
     get api() { return api; },
     get current() { return current; },
+    get plain() { return $("sk-triad-kinds").value === "plain"; },
     show: function (result) { render(result); },
   };
 
@@ -108,18 +113,32 @@
       : "";
   }
 
-  function buildControls() {
-    var frets = [["", "random"]];
+  // The start notes: from the open low E (fret 0) up to fret 17, named by the
+  // Note names choice. Nothing below the open string.
+  function startNoteLabel(fret) {
+    var pitch = OPEN_STRING_PITCH + fret;
+    var names = $("sk-shflat").value === "b" ? FLAT_NAMES : SHARP_NAMES;
+    return names[pitch % 12] + (Math.floor(pitch / 12) - 1);
+  }
+
+  function fillStartNotes() {
+    var select = $("sk-fret");
+    var keep = select.value;
+    clear(select);
+    var notes = [["", "random"]];
     for (var fret = 0; fret <= 17; fret++) {
-      frets.push([String(fret), String(fret)]);
+      notes.push([String(fret), startNoteLabel(fret)]);
     }
-    fill($("sk-fret"), frets);
+    fill(select, notes);
+    select.value = keep;
+  }
+
+  function buildControls() {
     fill($("sk-grouping"), [["", "random"], ["1", "1"], ["2", "2"], ["3", "3"]]);
-    fill($("sk-string"), [
-      ["", "random"], ["E", "E (low)"], ["A", "A"], ["D", "D"],
-      ["g", "g"], ["b", "b"], ["e", "e (high)"],
-    ]);
     fill($("sk-shflat"), [["#", "sharps"], ["b", "flats"]]);
+    fill($("sk-triad-kinds"), [["all", "All triads"], ["plain", "Major and minor only"]]);
+    fillStartNotes();
+    $("sk-shflat").addEventListener("change", fillStartNotes);
     fill(
       $("sk-kind"),
       kinds.map(function (kind) {
@@ -139,8 +158,6 @@
       fret: $("sk-fret").value,
       grouping: $("sk-grouping").value,
       length: $("sk-length").value.trim(),
-      string: $("sk-string").value,
-      interval: $("sk-interval").value.trim(),
       shflat: $("sk-shflat").value,
     };
   }
@@ -202,10 +219,12 @@
 
   
   function showTriads(adjacent) {
+    lastTriads = adjacent ? "sk-triads-simple" : "sk-triads-full";
     var triads = call("triads", {
       state: current.state,
       mode: current.mode,
       adjacent: adjacent,
+      plain: window.skeletons.plain,
     });
     $("sk-extra").textContent = "";
     $("sk-extra").hidden = true;
@@ -249,6 +268,12 @@
       });
       $("sk-triads-full").addEventListener("click", function () {
         showTriads(false);
+      });
+      // Changing the triad choice redraws the list that is on screen.
+      $("sk-triad-kinds").addEventListener("change", function () {
+        if (lastTriads && $("sk-triad-list").children.length) {
+          $(lastTriads).click();
+        }
       });
       setStatus("");
       window.dispatchEvent(new Event("sk-ready"));

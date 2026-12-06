@@ -600,6 +600,7 @@
       state: page.current.state,
       mode: page.current.mode,
       adjacent: adjacent,
+      plain: page.plain,
     };
     var found = JSON.parse(page.api.voicings(JSON.stringify(request)))[first.textContent];
     if (!found) {
@@ -643,6 +644,7 @@
       state: page.current.state,
       mode: page.current.mode,
       adjacent: event.detail.adjacent,
+      plain: page.plain,
     };
     var all = JSON.parse(page.api.voicings(JSON.stringify(request)));
     var found = all[event.detail.name] || [];
@@ -662,6 +664,7 @@
         state: request.state,
         mode: request.mode,
         adjacent: request.adjacent,
+        plain: request.plain,
         name: head,
         voicing: all[head][0],
       })));
