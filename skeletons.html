@@ -239,11 +239,6 @@ permalink: /skeletons/
       </div>
 
       <label class="sk-check"><input type="checkbox" id="sk-random-kind"> Randomise nature</label>
-      <div class="sk-seed">
-        <button id="sk-seed-open" type="button">Open</button>
-        <button id="sk-seed-copy" type="button">Copy</button>
-        <input id="sk-seed" type="text" placeholder="Paste skeleton seed here, then press Enter" spellcheck="false" autocomplete="off" aria-label="Skeleton seed" hidden>
-      </div>
       <p id="sk-message" class="sk-error" hidden></p>
 
       <details class="sk-options">
@@ -268,6 +263,12 @@ permalink: /skeletons/
           </div>
         </div>
       </details>
+
+      <div class="sk-seed">
+        <button id="sk-seed-open" type="button" title="Paste saved seed">Open</button>
+        <button id="sk-seed-copy" type="button" title="Copy skeleton seed">Copy</button>
+        <input id="sk-seed" type="text" placeholder="Paste skeleton seed here, then press Enter" spellcheck="false" autocomplete="off" aria-label="Skeleton seed" hidden>
+      </div>
     </div>
 
     <div id="sk-output" hidden>
