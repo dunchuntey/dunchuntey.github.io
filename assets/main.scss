@@ -25,13 +25,13 @@
 
 // The variables minima actually reads.
 $background-color: #36c981;             // Page background
-$text-color: #b9f0aa;                 // Main body text, and the header navigation links.
-$brand-color: #b9f0aa;                // Link colour. Also the base for visited links, which
+$text-color: #a6c31b;                 // Main body text, and the header navigation links.
+$brand-color: #a6c31b;                // Link colour. Also the base for visited links, which
 //                                         minima darkens by 15%.
 $grey-color: #e1aaf0;                 // Muted text: post dates, quote text, small print.
 $grey-color-light: #f0beaa;           // Thin lines and borders: under the header, above the
 //                                         footer, beside quotes, round code blocks and tables.
-$grey-color-dark: #b9f0aa;            // The site title, footer headings, and the thick bar at
+$grey-color-dark: #a6c31b;            // The site title, footer headings, and the thick bar at
 //                                         the very top of the page.
 
 @import "minima";
@@ -46,17 +46,17 @@ a:hover { color: #f0beaa; text-decoration: underline; }
 
 // Code and tab output blocks (the skeleton results).
 pre, code {
-  background-color: #004A41;
-  color: #b9f0aa;
-  border-color: #b9f0aa;
+  background-color: #36c981;
+  color: #a6c31b;
+  border-color: #a6c31b;
 }
 pre > code { background-color: transparent; }
 
 // Buttons, selects and text boxes on the Skeletons page.
 select, input[type="text"], button {
-  background-color: #b9f0aa;
-  color: #00665A;
-  border: 1px solid #95e87f;
+  background-color: #a6c31b;
+  color: #151803;
+  border: 1px solid #151803;
   border-radius: 3px;
   padding: 0.2rem 0.5rem;
   font: inherit;
