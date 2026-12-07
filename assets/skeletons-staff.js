@@ -307,11 +307,37 @@
       byPlace[note.string + ":" + note.fret] = i;
     });
     var fragment = document.createDocumentFragment();
-    tabText.split("\n").forEach(function (line, n) {
+    var lines = tabText.split("\n");
+    // The "Notes:" list names the notes in the same order as the notes on the
+    // staff. When the two agree name for name, the names are highlighted too.
+    var notesAt = lines.indexOf("Notes:");
+    var listed = [];
+    if (notesAt !== -1) {
+      lines.slice(notesAt + 1).forEach(function (line) {
+        listed = listed.concat(line.match(/[A-G][#b]?/g) || []);
+      });
+    }
+    var namesMatch = notesAt !== -1 && listed.length === data.notes.length &&
+      listed.every(function (name, i) { return name === data.notes[i].name; });
+    var nameIndex = 0;
+    lines.forEach(function (line, n) {
       if (n) {
         fragment.appendChild(document.createTextNode("\n"));
       }
       var head = /^([EADgbe]) \|/.exec(line);
+      if (!head && namesMatch && n > notesAt) {
+        var from = 0;
+        line.replace(/[A-G][#b]?/g, function (name, at) {
+          fragment.appendChild(document.createTextNode(line.slice(from, at)));
+          var picked = selected.indexOf(nameIndex) !== -1;
+          fragment.appendChild(make("span", name, { className: picked ? "sk-tabsel" : "" }));
+          nameIndex++;
+          from = at + name.length;
+          return name;
+        });
+        fragment.appendChild(document.createTextNode(line.slice(from)));
+        return;
+      }
       if (!head) {
         fragment.appendChild(document.createTextNode(line));
         return;
