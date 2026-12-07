@@ -107,7 +107,7 @@
       "#sk-chord span { flex: 1; }",
     ].join("\n")));
     var play = $("sk-play");
-    play.appendChild(button("Play line", playLine));
+    play.appendChild(button("Play", playLine));
     play.appendChild(button("Stop", stopAll));
     play.appendChild(button("Play chord", function () { playChord(selected); }));
     var display = make("details", "", { className: "sk-display" });
