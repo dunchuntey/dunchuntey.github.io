@@ -474,30 +474,33 @@
   // ---- Seeds: a short text code that brings a skeleton back ----------------------
 
   document.head.appendChild(make("style", [
-    "#skeletons-app .sk-seed { display: flex; gap: 0.3rem; margin: 0.3rem 0 0.5rem 0; padding: 0 4px; }",
-    "#skeletons-app .sk-seed input { flex: 1; min-width: 0; font-size: 0.85rem; }",
+    "#skeletons-app .sk-seed { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.3rem 0 0.5rem 0; padding: 0 4px; }",
+    "#skeletons-app .sk-seed input { flex: 1 1 100%; min-width: 0; font-size: 0.85rem; }",
     "#skeletons-app .sk-seed button { margin: 0; }",
     "#sk-seed-copy { min-width: 4.4rem; }",
   ].join("\n")));
 
   // Show the seed of the skeleton on screen, and keep it in the page address
   // so the address itself can be bookmarked or shared.
+  var currentSeed = "";   // the seed of the skeleton on show (what Copy copies)
+
   function showSeed() {
     var page = window.skeletons;
     var found = JSON.parse(page.api.seed(JSON.stringify({
       state: page.current.state,
       mode: page.current.mode,
     })));
-    $("sk-seed").value = found.text;
+    currentSeed = found.text;
     try {
       history.replaceState(null, "", "#" + found.text);
     } catch (error) {}
   }
 
+  // Opens the skeleton of a seed. Returns true when it opened.
   function openSeed(text) {
     var page = window.skeletons;
     if (!page || !page.api) {
-      return;
+      return false;
     }
     var message = $("sk-message");
     message.hidden = true;
@@ -505,35 +508,55 @@
     if (result.error) {
       message.textContent = result.error;
       message.hidden = false;
-      return;
+      return false;
     }
     origin = null;
     page.show(result);
+    return true;
   }
 
-  $("sk-seed-open").addEventListener("click", function () { openSeed($("sk-seed").value); });
+  // The paste box is hidden until Open is pressed. Open then shows it, empty;
+  // pressing Open again (or Enter) with a seed in it opens that skeleton, and
+  // with nothing in it puts the box away again. Escape puts it away too.
+  function hideSeedBox() {
+    $("sk-seed").hidden = true;
+    $("sk-seed").value = "";
+  }
+
+  function submitSeed() {
+    var box = $("sk-seed");
+    if (box.hidden) {
+      box.hidden = false;
+      box.value = "";
+      box.focus();
+    } else if (!box.value.trim()) {
+      hideSeedBox();
+    } else if (openSeed(box.value)) {
+      hideSeedBox();
+    }
+  }
+
+  $("sk-seed-open").addEventListener("click", submitSeed);
   $("sk-seed").addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
-      openSeed($("sk-seed").value);
+      submitSeed();
+    } else if (event.key === "Escape") {
+      hideSeedBox();
     }
   });
-  $("sk-seed").addEventListener("focus", function () { $("sk-seed").select(); });
   $("sk-seed-copy").addEventListener("click", function () {
-    var field = $("sk-seed");
     var copy = $("sk-seed-copy");
-    function done() {
-      copy.textContent = "Copied";
+    function flash(label) {
+      copy.textContent = label;
       setTimeout(function () { copy.textContent = "Copy"; }, 1200);
     }
-    field.select();
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(field.value).then(done, function () {
-        document.execCommand("copy");
-        done();
-      });
+      navigator.clipboard.writeText(currentSeed).then(
+        function () { flash("Copied"); },
+        function () { flash("Not copied"); }
+      );
     } else {
-      document.execCommand("copy");
-      done();
+      flash("Not copied");
     }
   });
 
