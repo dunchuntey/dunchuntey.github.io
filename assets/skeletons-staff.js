@@ -18,7 +18,7 @@
   var origin = null;   // where "Back" returns to after opening a comparison
   var plan = null;     // the voicing to use for each triad, once the list is ordered
   var audio = null;
-  var host, status, watcher;
+  var host, status, watcher, playChordButton;
   var tabText = "";    // the tab as the program printed it
 
   function load() {
@@ -109,7 +109,9 @@
     var play = $("sk-play");
     play.appendChild(button("Play", playLine));
     play.appendChild(button("Stop", stopAll));
-    play.appendChild(button("Play chord", function () { playChord(selected); }));
+    playChordButton = button("Play chord", function () { playChord(selected); });
+    playChordButton.disabled = true;   // greyed out until notes are chosen
+    play.appendChild(playChordButton);
     var display = make("details", "", { className: "sk-display" });
     display.appendChild(make("summary", "Display"));
     var pop = make("div", "", { className: "sk-pop" });
@@ -254,10 +256,21 @@
       drawSystem(VF, ctx, data.line.slice(s * per, (s + 1) * per), s * step, width, concert);
     }
     host.style.minHeight = "";
+    // Side by side, the tab box starts level with the top line of the staff.
+    var stave = host.querySelector(".vf-stave");
+    if (stave) {
+      var offset = Math.round(
+        stave.getBoundingClientRect().top - $("sk-staff-box").getBoundingClientRect().top
+      );
+      if (offset > 0) {
+        document.querySelector(".sk-stage").style.setProperty("--sk-staff-top", offset + "px");
+      }
+    }
   }
 
   function update() {
     $("sk-clear").style.visibility = selected.length ? "visible" : "hidden";
+    playChordButton.disabled = !selected.length;
     draw();
     paintTab();
   }
@@ -553,9 +566,7 @@
     var state = page.current.state;
     var back = $("sk-back");
     clear(back);
-    back.hidden = false;
-    var title = state.kind.charAt(0).toUpperCase() + state.kind.slice(1);
-    back.appendChild(make("strong", title + " "));
+    back.hidden = !origin;   // only there to offer the way back after a conversion
     if (origin) {
       back.appendChild(button("\u2190 Back to " + origin.state.kind, goBack));
     }

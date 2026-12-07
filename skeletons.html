@@ -139,6 +139,14 @@ permalink: /skeletons/
     text-decoration: underline;
     box-shadow: inset 0 0 0 2px #00665A;
   }
+  /* The hand pointer over everything that can be clicked; a greyed button is not clickable. */
+  #skeletons-app button,
+  #skeletons-app select,
+  #skeletons-app summary,
+  #skeletons-app label.sk-check,
+  #skeletons-app label.sk-check input { cursor: pointer; }
+  #skeletons-app button:disabled { opacity: 0.45; cursor: default; }
+
   #skeletons-app .sk-error { color: #FF9E9E; }
   #skeletons-app .sk-hint { color: #7CC9A0; font-size: 0.85rem; }
   #skeletons-app pre:empty { display: none !important; }
@@ -165,6 +173,13 @@ permalink: /skeletons/
       border-top: 1px solid #2E8B7C;
       padding: 0.5rem 0 calc(1.1rem + env(safe-area-inset-bottom, 0px)) 0;
     }
+  }
+  /* Side by side, the top of the tab box lines up with the top of the staff
+     (the script measures the real offset; 58px is the fallback). */
+  #skeletons-app .sk-stage { --sk-staff-top: 58px; }
+  @media (min-width: 1101px) {
+    #skeletons-app .sk-stage pre { margin-top: var(--sk-staff-top); }
+    #skeletons-app [data-view="tab"] .sk-stage pre { margin-top: 0; }
   }
   @media (max-width: 1100px) {
     #skeletons-app .sk-stage { grid-template-columns: minmax(0, 1fr); }

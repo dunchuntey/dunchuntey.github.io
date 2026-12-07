@@ -15,6 +15,7 @@
   var api = null; // the Python bridge (web_api.py)
   var kinds = [];
   var current = null; // {state, mode} of the skeleton on show
+  var keepNature = false; // true while a change of nature runs Generate
   var lastTriads = null; // the id of the triads button used last
 
   window.skeletons = {
@@ -146,7 +147,16 @@
       })
     );
     $("sk-kind").value = "reprobate";
-    $("sk-kind").addEventListener("change", updateFields);
+    // Choosing another nature runs Generate with that nature. (Only a real
+    // choice by the person counts; the page changes the menu itself too.)
+    $("sk-kind").addEventListener("change", function (event) {
+      updateFields();
+      if (event.isTrusted) {
+        keepNature = true;
+        $("sk-generate").click();
+        keepNature = false;
+      }
+    });
     $("sk-generate").addEventListener("click", generate);
     updateFields();
     $("sk-controls").hidden = false;
@@ -166,7 +176,7 @@
 
   function generate() {
     setMessage("");
-    if ($("sk-random-kind").checked) {
+    if ($("sk-random-kind").checked && !keepNature) {
       $("sk-kind").selectedIndex = Math.floor(Math.random() * kinds.length);
       updateFields();
     }
