@@ -38,6 +38,10 @@ import skeletons_rehash as sk  # noqa: E402
 FAVOURED_GROUPINGS = (2, 3)
 FAVOURED_LENGTHS = (3, 6)
 BIAS = 6
+RANDOM_REDRAWS = 8   # how often a random grouping and length are redrawn if none fits
+# (grouping, length) pairs for which no skeleton exists (counted by brute force
+# for reprobate, flagellant and penitent). Searching for one would only hang.
+IMPOSSIBLE = {(3, 12)}
 
 # The natures the page offers (the others stay in the program).
 OFFERED = tuple(kind for kind in sk.KINDS if kind != "schismatic")
@@ -52,13 +56,29 @@ FIELDS = {
     "schismatic": ["fret", "length", "string", "interval"],
 }
 
-# What the length field accepts, for the hint under it.
-LENGTH_HINTS = {
-    "reprobate": "2-4, 2-8 or 3-11 for groupings 1, 2 or 3",
-    "flagellant": "2-4, 2-8 or 3-11 for groupings 1, 2 or 3",
-    "penitent": "2-4, 2-8 or 3-12 for groupings 1, 2 or 3",
-    "zealot": "2 to 13",
-    "schismatic": f"{sk.MELODY_LENGTHS[0]} to {sk.MELODY_LENGTHS[1]}",
+# The lengths that can exist, for the Length menu: for each nature and grouping,
+# one (shortest, longest) pair per start fret 0 to 17. Counted by brute force from
+# the rules in skeletons_rehash.py; the counts need redoing if those rules change.
+# The zealot has no grouping (key "any"); the pietist has no length.
+LENGTHS = {
+    "reprobate": {
+        "1": [(2, 4)] * 18,
+        "2": [(2, 8)] * 18,
+        "3": [(3, 11)] * 18,
+    },
+    "flagellant": {
+        "1": [(2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 4), (2, 3)],
+        "2": [(2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 8), (2, 6)],
+        "3": [(3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 11), (3, 10)],
+    },
+    "penitent": {
+        "1": [(2, 4)] * 18,
+        "2": [(2, 8)] * 18,
+        "3": [(3, 11)] * 18,
+    },
+    "zealot": {
+        "any": [(2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 9), (2, 9), (2, 8), (2, 7), (2, 6), (2, 6), (2, 5), (2, 4), (2, 3)],
+    },
 }
 
 
@@ -152,7 +172,10 @@ def kinds_info():
             "id": kind,
             "description": inv.VARIATIONS[kind].description,
             "fields": FIELDS[kind],
-            "length_hint": LENGTH_HINTS.get(kind, ""),
+            "lengths": {
+                key: [list(pair) for pair in pairs]
+                for key, pairs in LENGTHS.get(kind, {}).items()
+            },
         }
         for kind in OFFERED
     ])
@@ -176,12 +199,28 @@ def _page_defaults(grouping, length):
         if length is None and grouping is not None and int(grouping) in sk.LENGTH_RANGES:
             lo, hi = sk.LENGTH_RANGES[int(grouping)]
             length = str(pick(
-                list(range(lo, hi + 1)),
+                [n for n in range(lo, hi + 1) if (int(grouping), n) not in IMPOSSIBLE],
                 lambda n: FAVOURED_LENGTHS[0] <= n <= FAVOURED_LENGTHS[1],
             ))
     except ValueError:
         pass  # not a number: the program gives its own message
     return grouping, length
+
+
+def _impossible(grouping, length):
+    """A plain reason when no skeleton can exist for this grouping and length."""
+    try:
+        g, n = int(grouping), int(length)
+    except (TypeError, ValueError):
+        return None   # blank or not a number: the program says what is wrong
+    if (g, n) not in IMPOSSIBLE:
+        return None
+    lo, hi = sk.LENGTH_RANGES[g]
+    longest = max(m for m in range(lo, hi + 1) if (g, m) not in IMPOSSIBLE)
+    return (
+        "No skeleton of length " + str(n) + " exists with grouping " + str(g)
+        + ". The longest is " + str(longest) + "."
+    )
 
 
 def generate(request):
@@ -192,11 +231,17 @@ def generate(request):
     grouping_in = _blank(params.get("grouping"))
     length_in = _blank(params.get("length"))
     try:
-        for _ in range(sk.MAX_ATTEMPTS if not (grouping_in and length_in) else 1):
+        # A length typed by the person is tried once (the program already retries
+        # inside); only a randomly drawn length is redrawn, a few times.
+        for _ in range(1 if length_in else RANDOM_REDRAWS):
             if "grouping" in FIELDS[kind]:
                 grouping_try, length_try = _page_defaults(grouping_in, length_in)
             else:  # the other natures keep the program's own random choices
                 grouping_try, length_try = grouping_in, length_in
+            if "grouping" in FIELDS[kind]:
+                reason = _impossible(grouping_try, length_try)
+                if reason:
+                    return json.dumps({"error": reason})
             args = argparse.Namespace(
                 fret=_blank(params.get("fret")) or "r",
                 grouping=grouping_try or "r",

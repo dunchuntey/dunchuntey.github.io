@@ -103,15 +103,49 @@
     })[0];
   }
 
+  // The Length menu offers only the lengths that can exist for the nature, the
+  // grouping and the start note chosen (random choices count as any of them).
+  function possibleLengths() {
+    var kind = selectedKind();
+    var table = kind.lengths || {};
+    var grouping = $("sk-grouping").value;
+    var keys = table[grouping] ? [grouping] : Object.keys(table);
+    var fret = $("sk-fret").value;
+    var found = {};
+    keys.forEach(function (key) {
+      table[key].forEach(function (pair, index) {
+        if (fret !== "" && Number(fret) !== index) {
+          return;
+        }
+        for (var n = pair[0]; n <= pair[1]; n++) {
+          found[n] = true;
+        }
+      });
+    });
+    return Object.keys(found).map(Number).sort(function (a, b) { return a - b; });
+  }
+
+  function fillLengths() {
+    var select = $("sk-length");
+    var keep = select.value;
+    clear(select);
+    var options = [["", "random"]];
+    possibleLengths().forEach(function (n) {
+      options.push([String(n), String(n)]);
+    });
+    fill(select, options);
+    if (options.some(function (option) { return option[0] === keep; })) {
+      select.value = keep;
+    }
+  }
+
   function updateFields() {
     var kind = selectedKind();
     $("sk-description").textContent = kind.description;
     FIELD_IDS.forEach(function (id) {
       $("sk-row-" + id).hidden = kind.fields.indexOf(id) === -1;
     });
-    $("sk-length-hint").textContent = kind.length_hint
-      ? "(" + kind.length_hint + ")"
-      : "";
+    fillLengths();
   }
 
   // The start notes: from the open low E (fret 0) up to fret 17, named by the
@@ -140,6 +174,8 @@
     fill($("sk-triad-kinds"), [["all", "All triads"], ["plain", "Major and minor only"]]);
     fillStartNotes();
     $("sk-shflat").addEventListener("change", fillStartNotes);
+    $("sk-grouping").addEventListener("change", fillLengths);
+    $("sk-fret").addEventListener("change", fillLengths);
     fill(
       $("sk-kind"),
       kinds.map(function (kind) {
