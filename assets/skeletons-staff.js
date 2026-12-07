@@ -108,10 +108,10 @@
     ].join("\n")));
     var play = $("sk-play");
     play.appendChild(button("Play", playLine));
-    play.appendChild(button("Stop", stopAll));
     playChordButton = button("Play chord", function () { playChord(selected); });
     playChordButton.disabled = true;   // greyed out until notes are chosen
     play.appendChild(playChordButton);
+    play.appendChild(button("Stop", stopAll));
     var display = make("details", "", { className: "sk-display" });
     display.appendChild(make("summary", "Display"));
     var pop = make("div", "", { className: "sk-pop" });

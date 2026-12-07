@@ -174,6 +174,12 @@ permalink: /skeletons/
       padding: 0.5rem 0 calc(1.1rem + env(safe-area-inset-bottom, 0px)) 0;
     }
   }
+  /* Side by side with the controls, the play buttons start level with the top of
+     the Generate button: the same 1.2rem as that button's top margin. */
+  @media (min-width: 801px) {
+    #skeletons-app #sk-play { margin-top: 1.2rem; }
+  }
+
   /* Side by side, the top of the tab box lines up with the top of the staff
      (the script measures the real offset; 58px is the fallback). */
   #skeletons-app .sk-stage { --sk-staff-top: 58px; }
