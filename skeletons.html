@@ -130,9 +130,10 @@ permalink: /skeletons/
   #skeletons-app #sk-tab .sk-tabnum::after { content: ""; position: absolute; inset: -0.35em -0.3em; }
   #skeletons-app #sk-tab .sk-tabnum:hover { background: rgba(170, 240, 190, 0.2); border-radius: 2px; }
   #skeletons-app #sk-tab .sk-tabsel {
-    color: #FFE9A6;
+    color: var(--sk-sel, #FFE9A6);   /* the same colour as a selected note on the staff */
     font-weight: bold;
     background: rgba(255, 233, 166, 0.2);
+    background: color-mix(in srgb, var(--sk-sel, #FFE9A6) 20%, transparent);
     border-radius: 2px;
   }
   #skeletons-app button.sk-on {

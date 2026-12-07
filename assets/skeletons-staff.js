@@ -1,6 +1,7 @@
 // Staff notation, playback and the compare view for the skeleton tool.
 // Needs VexFlow (skeletons.html) and window.skeletons (skeletons.js).
-// Colours come from the CSS variables --sk-ink, --sk-sel and --sk-back (main.scss).
+// Colours come from the CSS variables --sk-ink (staff lines), --sk-note (notes),
+// --sk-sel (selected notes, on the staff and the tab) and --sk-back (main.scss).
 (function () {
   "use strict";
 
@@ -97,6 +98,7 @@
     document.head.appendChild(make("style", [
       "#sk-staff { padding: 0.5rem; border-radius: 4px; overflow-x: auto; background: var(--sk-back, #00665A); }",
       "#sk-staff svg * { fill: var(--sk-ink, #AAF0BE); stroke: var(--sk-ink, #AAF0BE); }",
+      "#sk-staff svg .vf-stavenote * { fill: var(--sk-note, #E1AAF0); stroke: var(--sk-note, #E1AAF0); }",
       "#sk-staff svg .sk-sel * { fill: var(--sk-sel, #FFE9A6); stroke: var(--sk-sel, #FFE9A6); }",
       "#sk-staff svg .sk-hit { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }",
       "#sk-staff svg .sk-hit:hover { fill: rgba(170, 240, 190, 0.18); }",
