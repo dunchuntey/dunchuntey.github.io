@@ -173,7 +173,15 @@
       "#sk-staff svg .sk-sel * { fill: var(--sk-sel, #FFE9A6); stroke: var(--sk-sel, #FFE9A6); }",
       "#sk-staff svg .sk-hit { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }",
       "#sk-staff svg .sk-hit:hover { fill: rgba(170, 240, 190, 0.18); }",
-      "#sk-play { display: flex; flex-wrap: wrap; align-items: center; }",
+      "#sk-play { display: flex; flex-wrap: wrap; align-items: center; position: relative; }",
+      // The chord prompt floats just under the play buttons: it takes no room.
+      "#sk-chord-hint { position: absolute; left: 0; top: 100%; margin-top: 0.15rem; z-index: 5;",
+      "  max-width: calc(100vw - 2rem); padding: 0.2rem 0.6rem; border-radius: 3px; font-size: 0.9rem;",
+      "  background: var(--sk-back, #00665A); color: var(--sk-sel, #FFE9A6); border: 1px solid #2E8B7C;",
+      "  pointer-events: none; opacity: 0; transform: translateY(-4px);",
+      "  transition: opacity 0.25s ease, transform 0.25s ease; }",
+      "#sk-chord-hint.sk-hint-on { opacity: 1; transform: none; }",
+      "@media (prefers-reduced-motion: reduce) { #sk-chord-hint { transition: none; transform: none; } }",
       "#sk-play .sk-field { display: inline-block; margin: 0 0 0.3rem 1rem; white-space: nowrap; }",
       "#sk-chord { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin: 0.3rem 0; min-height: 2.2rem; }",
       "#sk-chord button { margin: 0; }",
@@ -181,15 +189,55 @@
     ].join("\n")));
     var play = $("sk-play");
     play.appendChild(button("Play", playLine));
-    playChordButton = button("Play chord", function () { playChord(selected); });
-    playChordButton.disabled = true;   // greyed out until notes are chosen
+    // Greyed out until notes are chosen; pressed then, it shows the prompt.
+    playChordButton = button("Play chord", function () {
+      if (!selected.length) {
+        hint.classList.add("sk-hint-on");
+        return;
+      }
+      hint.classList.remove("sk-hint-on");
+      playChord(selected);
+    });
+    playChordButton.classList.add("sk-idle");
+    playChordButton.setAttribute("aria-disabled", "true");
     play.appendChild(playChordButton);
+    var hint = make("span", "Click notes on staff or tab to make a chord.", { id: "sk-chord-hint" });
+    hint.setAttribute("role", "status");
+    play.appendChild(hint);
+    // Anything else pressed puts the prompt away.
+    function hideHint(event) {
+      if (!event || !playChordButton.contains(event.target)) {
+        hint.classList.remove("sk-hint-on");
+      }
+    }
+    document.addEventListener("click", hideHint);
+    document.addEventListener("keydown", function () { hideHint(); });
     play.appendChild(button("Stop", stopAll));
     // Two floating menus on the play row: Sound, then Display.
-    var sound = dropdown("Sound");
+    var sound = dropdown("");
+    // The button names the sound in use. Every name sits in the button, stacked,
+    // and only the current one shows, so the button never changes size.
+    var sizer = make("span", "", { className: "sk-sizer" });
+    var names = {};
+    Object.keys(SOUNDS).forEach(function (id) {
+      names[id] = make("span", SOUNDS[id].label);
+      sizer.appendChild(names[id]);
+    });
+    function showSound() {
+      Object.keys(names).forEach(function (id) {
+        names[id].classList.toggle("sk-now", settings.sound === id);
+      });
+    }
+    showSound();
+    var soundButton = sound.details.querySelector("summary");
+    soundButton.textContent = "";
+    soundButton.appendChild(sizer);
     sound.appendChild(listChoice("sound", Object.keys(SOUNDS).map(function (id) {
       return [id, SOUNDS[id].label];
-    }), function () { sound.details.open = false; }));
+    }), function () {
+      showSound();
+      sound.details.open = false;
+    }));
     play.appendChild(sound.details);
     var display = dropdown("Display");
     display.appendChild(choice("layout", "Staff", [
@@ -202,7 +250,7 @@
     host = make("div", "", { id: "sk-staff" });
     $("sk-staff-box").appendChild(host);
     var chord = make("p", "", { id: "sk-chord" });
-    status = make("span", "Click notes on staff or tab to make a chord.");
+    status = make("span", "");   // keeps "Clear selection" at the right
     chord.appendChild(status);
     chord.appendChild(button("Clear selection", function () { selected = []; update(); }));
     chord.lastChild.id = "sk-clear";
@@ -328,7 +376,8 @@
 
   function update() {
     $("sk-clear").style.visibility = selected.length ? "visible" : "hidden";
-    playChordButton.disabled = !selected.length;
+    playChordButton.classList.toggle("sk-idle", !selected.length);
+    playChordButton.setAttribute("aria-disabled", String(!selected.length));
     draw();
     paintTab();
   }

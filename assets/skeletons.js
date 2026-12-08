@@ -310,9 +310,26 @@
   
   // Show the triads with the choices made in the Triads menu. The staff script
   // hears "sk-triads-start" first, so it can reset its voicing plan.
-  function runTriads() {
+  // With autoChoose (pressing the Triads button): when the chosen view has no
+  // playable triad but the other one has, the other one is chosen.
+  function hasTriads(adjacent) {
+    return call("triads", {
+      state: current.state,
+      mode: current.mode,
+      adjacent: adjacent,
+      plain: window.skeletons.plain,
+    }).length > 0;
+  }
+
+  function runTriads(autoChoose) {
+    var reach = $("sk-triad-reach");
+    var adjacent = reach.value === "adjacent";
+    if (autoChoose && !hasTriads(adjacent) && hasTriads(!adjacent)) {
+      adjacent = !adjacent;
+      reach.value = adjacent ? "adjacent" : "anywhere";
+    }
     window.dispatchEvent(new Event("sk-triads-start"));
-    showTriads($("sk-triad-reach").value === "adjacent");
+    showTriads(adjacent);
   }
 
   function showTriads(adjacent) {
@@ -370,7 +387,7 @@
         pop.style.top = window.innerWidth <= 800
           ? (menu.getBoundingClientRect().bottom + 4) + "px"
           : "";
-        runTriads();
+        runTriads(true);
       });
       ["sk-triad-reach", "sk-triad-kinds"].forEach(function (id) {
         $(id).addEventListener("change", runTriads);

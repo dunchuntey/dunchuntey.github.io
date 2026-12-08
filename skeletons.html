@@ -166,6 +166,12 @@ permalink: /skeletons/
   #skeletons-app label.sk-check,
   #skeletons-app label.sk-check input { cursor: pointer; }
   #skeletons-app button:disabled { opacity: 0.45; cursor: default; }
+  #skeletons-app button.sk-idle { opacity: 0.45; }
+  /* The Sound button: every sound's name stacked, only the current one shown,
+     so the button is as wide as the longest name and never resizes. */
+  #skeletons-app .sk-sizer { display: inline-grid; justify-items: center; }
+  #skeletons-app .sk-sizer > span { grid-area: 1 / 1; visibility: hidden; }
+  #skeletons-app .sk-sizer > span.sk-now { visibility: visible; }
 
   #skeletons-app .sk-error { color: #FF9E9E; }
   #skeletons-app .sk-hint { color: #7CC9A0; font-size: 0.85rem; }
