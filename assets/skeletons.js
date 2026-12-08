@@ -171,7 +171,7 @@
   function buildControls() {
     fill($("sk-grouping"), [["", "random"], ["1", "1"], ["2", "2"], ["3", "3"]]);
     fill($("sk-shflat"), [["#", "sharps"], ["b", "flats"]]);
-    fill($("sk-triad-reach"), [["adjacent", "Adjacent"], ["anywhere", "Anywhere"]]);
+    fill($("sk-triad-reach"), [["adjacent", "Closed"], ["anywhere", "Open"]]);
     fill($("sk-triad-kinds"), [["all", "All"], ["plain", "Simple"]]);
     fillStartNotes();
     $("sk-shflat").addEventListener("change", fillStartNotes);
@@ -233,6 +233,7 @@
     $("sk-triads-menu").hidden = !result.triads;
     $("sk-triads-menu").open = false;
     $("sk-compare").hidden = !result.compare;
+    $("sk-compare").open = false;
     clear($("sk-triad-list"));
     $("sk-triad-text").textContent = "";
     $("sk-extra").textContent = "";
@@ -316,7 +317,7 @@
       api = await loadPython();
       kinds = JSON.parse(api.kinds_info());
       buildControls();
-      // The Triads button opens a menu (Where, Type) and shows the triads with
+      // The Triads button opens a menu (Strings, Type) and shows the triads with
       // those choices; changing a choice shows them again.
       var menu = $("sk-triads-menu");
       menu.addEventListener("toggle", function () {

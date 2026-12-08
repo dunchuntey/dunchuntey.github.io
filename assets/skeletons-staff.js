@@ -103,6 +103,49 @@
     };
   }
 
+  // A menu that is just a list of choices (no further dropdown inside): pressing
+  // one picks it and puts the menu away. closeMenu puts the menu away.
+  function listChoice(key, options, closeMenu) {
+    var list = make("span", "", { className: "sk-list" });
+    var items = options.map(function (option) {
+      var item = button(option[1], function () {
+        settings[key] = option[0];
+        save();
+        mark();
+        closeMenu();
+      });
+      list.appendChild(item);
+      return { value: option[0], element: item };
+    });
+    function mark() {
+      items.forEach(function (item) {
+        item.element.classList.toggle("sk-on", settings[key] === item.value);
+      });
+    }
+    mark();
+    return list;
+  }
+
+  // Makes a menu in the page (a details element with a .sk-pop in it) float:
+  // it closes on a click elsewhere, and onOpen runs each time it opens.
+  function floatMenu(details, onOpen) {
+    details.addEventListener("toggle", function () {
+      if (!details.open) {
+        return;
+      }
+      var pop = details.querySelector(".sk-pop");
+      pop.style.top = window.innerWidth <= 800
+        ? (details.getBoundingClientRect().bottom + 4) + "px"
+        : "";
+      onOpen();
+    });
+    document.addEventListener("click", function (event) {
+      if (details.open && !details.contains(event.target)) {
+        details.open = false;
+      }
+    });
+  }
+
   function choice(key, label, options) {
     var row = make("span", "", { className: "sk-field" });
     var select = make("select");
@@ -135,6 +178,8 @@
       "#sk-chord { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin: 0.3rem 0; min-height: 2.2rem; }",
       "#sk-chord button { margin: 0; }",
       "#sk-chord span { flex: 1; }",
+      "#skeletons-app .sk-pop .sk-list { display: flex; flex-direction: column; align-items: stretch; gap: 0.3rem; }",
+      "#skeletons-app .sk-pop .sk-list button { text-align: left; }",
     ].join("\n")));
     var play = $("sk-play");
     play.appendChild(button("Play", playLine));
@@ -144,9 +189,9 @@
     play.appendChild(button("Stop", stopAll));
     // Two floating menus on the play row: Sound, then Display.
     var sound = dropdown("Sound");
-    sound.appendChild(choice("sound", "Sound", Object.keys(SOUNDS).map(function (id) {
+    sound.appendChild(listChoice("sound", Object.keys(SOUNDS).map(function (id) {
       return [id, SOUNDS[id].label];
-    })));
+    }), function () { sound.details.open = false; }));
     play.appendChild(sound.details);
     var display = dropdown("Display");
     display.appendChild(choice("layout", "Staff", [
@@ -487,23 +532,24 @@
 
   function showOptions() {
     var page = window.skeletons;
-    var slot = $("sk-open");
+    var slot = $("sk-compare").querySelector(".sk-pop");
     clear(slot);
     var options = JSON.parse(page.api.compare_list(JSON.stringify({
       state: page.current.state,
       mode: page.current.mode,
     })));
-    var row = make("p", "Convert to: ");
+    var list = make("span", "", { className: "sk-list" });
     options.forEach(function (option) {
       var label = option.kind + (option.grouping ? " (grouping " + option.grouping + ")" : "");
       var item = button(label + (option.current ? " - current" : ""), function () {
+        $("sk-compare").open = false;
         origin = origin || { state: page.current.state, mode: page.current.mode };
         open(option.state, 1);
       });
       item.disabled = option.current;
-      row.appendChild(item);
+      list.appendChild(item);
     });
-    slot.appendChild(row);
+    slot.appendChild(list);
   }
 
   function goBack() {
@@ -690,10 +736,6 @@
   }
 
   // Our handlers are added first, so they wait for the page's own to finish.
-  $("sk-compare").addEventListener("click", function () {
-    clear($("sk-triad-list"));   // triads and conversions are separate views
-    showOptions();
-  });
   $("sk-generate").addEventListener("click", function () { origin = null; });
   function dropVoicings() {
     var stale = $("sk-voicings");
@@ -701,7 +743,12 @@
       stale.remove();
     }
   }
-  $("sk-compare").addEventListener("click", dropVoicings);
+  // The Convert menu lists the natures that can make this skeleton.
+  floatMenu($("sk-compare"), function () {
+    clear($("sk-triad-list"));   // triads and conversions are separate views
+    dropVoicings();
+    showOptions();
+  });
   window.addEventListener("sk-triads-start", function () {
     plan = null;
     clear($("sk-open"));

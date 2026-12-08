@@ -306,13 +306,16 @@ permalink: /skeletons/
             <details id="sk-triads-menu" class="sk-display" hidden>
               <summary>Triads</summary>
               <div class="sk-pop sk-up">
-                <span class="sk-field"><span>Where </span><select id="sk-triad-reach"></select></span>
-                <span class="sk-field"><span>Type </span><select id="sk-triad-kinds"></select></span>
+                <select id="sk-triad-reach" aria-label="Open or closed triads"></select>
+                <select id="sk-triad-kinds" aria-label="Triad types"></select>
               </div>
             </details>
           </span>
           <span class="sk-group">
-          <button id="sk-compare" type="button">Convert</button>
+          <details id="sk-compare" class="sk-display" hidden>
+            <summary>Convert</summary>
+            <div class="sk-pop sk-up"></div>
+          </details>
           </span>
         </div>
         <div id="sk-triad-list"></div>
