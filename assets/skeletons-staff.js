@@ -791,11 +791,7 @@
     }
   }
   // The Convert menu lists the natures that can make this skeleton.
-  floatMenu($("sk-compare"), function () {
-    clear($("sk-triad-list"));   // triads and conversions are separate views
-    dropVoicings();
-    showOptions();
-  });
+  floatMenu($("sk-compare"), showOptions);
   window.addEventListener("sk-triads-start", function () {
     plan = null;
     clear($("sk-open"));

@@ -167,6 +167,7 @@ permalink: /skeletons/
   #skeletons-app label.sk-check input { cursor: pointer; }
   #skeletons-app button:disabled { opacity: 0.45; cursor: default; }
   #skeletons-app button.sk-idle { opacity: 0.45; }
+  #skeletons-app #sk-triads-refresh { font-size: 0.85rem; padding: 0.15rem 0.45rem; line-height: 1.2; }
   /* The Sound button: every sound's name stacked, only the current one shown,
      so the button is as wide as the longest name and never resizes. */
   #skeletons-app .sk-sizer { display: inline-grid; justify-items: center; }
@@ -321,6 +322,7 @@ permalink: /skeletons/
                 <select id="sk-triad-kinds" aria-label="Triad types"></select>
               </div>
             </details>
+            <button id="sk-triads-refresh" type="button" aria-label="Refresh the triads" title="Refresh the triads (a new order)">&#x21BB;</button>
           </span>
           <span class="sk-group">
           <details id="sk-compare" class="sk-display" hidden>

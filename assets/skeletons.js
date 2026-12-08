@@ -274,12 +274,16 @@
     renderModes(result.modes);
     $("sk-triads-menu").hidden = !result.triads;
     $("sk-triads-menu").open = false;
+    $("sk-triads-refresh").hidden = !result.triads;
     $("sk-compare").hidden = !result.compare;
     $("sk-compare").open = false;
     clear($("sk-triad-list"));
     $("sk-triad-text").textContent = "";
     $("sk-extra").textContent = "";
     $("sk-extra").hidden = true;
+    if (result.triads) {
+      runTriads(true);   // the triads show at once, for every skeleton and mode
+    }
   }
 
   function renderModes(modes) {
@@ -312,33 +316,32 @@
   // hears "sk-triads-start" first, so it can reset its voicing plan.
   // With autoChoose (pressing the Triads button): when the chosen view has no
   // playable triad but the other one has, the other one is chosen.
-  function hasTriads(adjacent) {
+  function fetchTriads(adjacent) {
     return call("triads", {
       state: current.state,
       mode: current.mode,
       adjacent: adjacent,
       plain: window.skeletons.plain,
-    }).length > 0;
+    });
   }
 
   function runTriads(autoChoose) {
     var reach = $("sk-triad-reach");
     var adjacent = reach.value === "adjacent";
-    if (autoChoose && !hasTriads(adjacent) && hasTriads(!adjacent)) {
-      adjacent = !adjacent;
-      reach.value = adjacent ? "adjacent" : "anywhere";
+    var triads = fetchTriads(adjacent);
+    if (autoChoose && triads.length === 0) {
+      var other = fetchTriads(!adjacent);
+      if (other.length) {
+        adjacent = !adjacent;
+        triads = other;
+        reach.value = adjacent ? "adjacent" : "anywhere";
+      }
     }
     window.dispatchEvent(new Event("sk-triads-start"));
-    showTriads(adjacent);
+    showTriads(adjacent, triads);
   }
 
-  function showTriads(adjacent) {
-    var triads = call("triads", {
-      state: current.state,
-      mode: current.mode,
-      adjacent: adjacent,
-      plain: window.skeletons.plain,
-    });
+  function showTriads(adjacent, triads) {
     $("sk-extra").textContent = "";
     $("sk-extra").hidden = true;
     var list = $("sk-triad-list");
@@ -376,30 +379,20 @@
       api = await loadPython();
       kinds = JSON.parse(api.kinds_info());
       buildControls();
-      // The Triads button opens a menu (Strings, Type) and shows the triads with
-      // those choices; changing a choice shows them again.
-      var menu = $("sk-triads-menu");
-      menu.addEventListener("toggle", function () {
-        if (!menu.open) {
-          return;
-        }
-        var pop = menu.querySelector(".sk-pop");
-        pop.style.top = window.innerWidth <= 800
-          ? (menu.getBoundingClientRect().bottom + 4) + "px"
-          : "";
-        runTriads(true);
-      });
+      // The Triads button only opens its menu. The triads are listed at once for
+      // every skeleton; they are redone when a choice in the menu changes, or
+      // when the refresh button next to it is pressed (a new order).
+      floatMenu($("sk-triads-menu"), function () {});
+      $("sk-triads-refresh").addEventListener("click", function () { runTriads(); });
       ["sk-triad-reach", "sk-triad-kinds"].forEach(function (id) {
-        $(id).addEventListener("change", runTriads);
+        $(id).addEventListener("change", function () { runTriads(); });
       });
-      // The Options and Triads menus float; they close when you click elsewhere.
+      // The Options menu floats; it closes when you click elsewhere.
       document.addEventListener("click", function (event) {
-        ["#skeletons-app .sk-options", "#sk-triads-menu"].forEach(function (selector) {
-          var floating = document.querySelector(selector);
-          if (floating && floating.open && !floating.contains(event.target)) {
-            floating.open = false;
-          }
-        });
+        var options = document.querySelector("#skeletons-app .sk-options");
+        if (options && options.open && !options.contains(event.target)) {
+          options.open = false;
+        }
       });
       setStatus("");
       window.dispatchEvent(new Event("sk-ready"));
