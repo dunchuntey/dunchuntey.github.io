@@ -139,8 +139,45 @@
     }
   }
 
+  function kindLabel(id) {
+    return id.charAt(0).toUpperCase() + id.slice(1);
+  }
+
+  // Choosing another nature runs Generate with that nature.
+  function chooseNature(id) {
+    $("sk-kind").value = id;
+    updateFields();
+    keepNature = true;
+    $("sk-generate").click();
+    keepNature = false;
+  }
+
+  // Makes a menu in the page float: its list is placed under its button on a
+  // phone, it closes on a click elsewhere, and onOpen runs each time it opens.
+  function floatMenu(details, onOpen) {
+    details.addEventListener("toggle", function () {
+      if (!details.open) {
+        return;
+      }
+      var pop = details.querySelector(".sk-pop");
+      pop.style.top = window.innerWidth <= 800
+        ? (details.getBoundingClientRect().bottom + 4) + "px"
+        : "";
+      onOpen();
+    });
+    document.addEventListener("click", function (event) {
+      if (details.open && !details.contains(event.target)) {
+        details.open = false;
+      }
+    });
+  }
+
   function updateFields() {
     var kind = selectedKind();
+    $("sk-kind-name").textContent = kindLabel(kind.id);
+    Array.prototype.forEach.call($("sk-kind-list").children, function (item) {
+      item.classList.toggle("sk-on", item.dataset.kind === kind.id);
+    });
     $("sk-description").textContent = kind.description;
     FIELD_IDS.forEach(function (id) {
       $("sk-row-" + id).hidden = kind.fields.indexOf(id) === -1;
@@ -184,16 +221,21 @@
       })
     );
     $("sk-kind").value = "reprobate";
-    // Choosing another nature runs Generate with that nature. (Only a real
-    // choice by the person counts; the page changes the menu itself too.)
-    $("sk-kind").addEventListener("change", function (event) {
-      updateFields();
-      if (event.isTrusted) {
-        keepNature = true;
-        $("sk-generate").click();
-        keepNature = false;
-      }
+    // The nature menu: its button names the nature on show; its list picks one.
+    // (The hidden select underneath holds the value; the page changes it too,
+    // when a seed or a conversion opens another nature.)
+    kinds.forEach(function (kind) {
+      var item = make("button", kindLabel(kind.id));
+      item.type = "button";
+      item.dataset.kind = kind.id;
+      item.addEventListener("click", function () {
+        $("sk-kind-menu").open = false;
+        chooseNature(kind.id);
+      });
+      $("sk-kind-list").appendChild(item);
     });
+    floatMenu($("sk-kind-menu"), function () {});
+    $("sk-kind").addEventListener("change", updateFields);
     $("sk-generate").addEventListener("click", generate);
     updateFields();
     $("sk-controls").hidden = false;

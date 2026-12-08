@@ -178,8 +178,6 @@
       "#sk-chord { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin: 0.3rem 0; min-height: 2.2rem; }",
       "#sk-chord button { margin: 0; }",
       "#sk-chord span { flex: 1; }",
-      "#skeletons-app .sk-pop .sk-list { display: flex; flex-direction: column; align-items: stretch; gap: 0.3rem; }",
-      "#skeletons-app .sk-pop .sk-list button { text-align: left; }",
     ].join("\n")));
     var play = $("sk-play");
     play.appendChild(button("Play", playLine));

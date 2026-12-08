@@ -26,7 +26,10 @@ permalink: /skeletons/
     top: 0.8rem;
   }
   #skeletons-app .sk-box { border: 1px solid #2E8B7C; border-radius: 4px; padding: 0.5rem 0.7rem; }
-  #skeletons-app .sk-name { display: block; font-weight: bold; margin-bottom: 0.4rem; }
+  /* A menu that is only a list of choices: Nature, Sound and Convert. */
+  #skeletons-app .sk-pop .sk-list { display: flex; flex-direction: column; align-items: stretch; gap: 0.3rem; }
+  #skeletons-app .sk-pop .sk-list button { text-align: left; }
+  #skeletons-app #sk-kind-menu summary { text-align: center; }
   #skeletons-app #sk-kind { width: 100%; }
   #skeletons-app #sk-generate {
     display: block;
@@ -229,7 +232,6 @@ permalink: /skeletons/
     #skeletons-app .sk-side { position: static; max-height: none; overflow: visible; }
     #skeletons-app #sk-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
     #skeletons-app #sk-controls .sk-box { flex: 1 1 9rem; padding: 0.3rem 0.5rem; min-width: 0; }
-    #skeletons-app #sk-controls .sk-name { display: inline; margin-right: 0.4rem; }
     #skeletons-app #sk-controls #sk-kind { width: auto; max-width: 60%; }
     #skeletons-app #sk-description { display: none; }
     #skeletons-app #sk-generate { width: auto; flex: none; margin: 0; padding: 0.4rem 0.9rem; font-size: 1rem; }
@@ -252,8 +254,11 @@ permalink: /skeletons/
       <button id="sk-generate" type="button" aria-label="Generate"><span class="sk-gen-img"></span></button>
 
       <div class="sk-box">
-        <span class="sk-name">Nature</span>
-        <select id="sk-kind"></select>
+        <details id="sk-kind-menu" class="sk-display">
+          <summary id="sk-kind-name"></summary>
+          <div class="sk-pop"><span id="sk-kind-list" class="sk-list"></span></div>
+        </details>
+        <select id="sk-kind" aria-label="Nature" hidden></select>
         <p id="sk-description" class="sk-hint"></p>
       </div>
 
