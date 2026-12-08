@@ -138,8 +138,8 @@ permalink: /skeletons/
   #skeletons-app [data-view="staff"] #sk-tab { display: none; }
   #skeletons-app [data-view="tab"] .sk-left { display: none; }
 
-  #skeletons-app .sk-group:has(button:not([hidden])) ~ .sk-group { border-left: 1px solid #2E8B7C; padding-left: 0.8rem; }
-  #skeletons-app .sk-group:not(:has(button:not([hidden]))) { display: none !important; }
+  #skeletons-app .sk-group:has(button:not([hidden]), details:not([hidden])) ~ .sk-group { border-left: 1px solid #2E8B7C; padding-left: 0.8rem; }
+  #skeletons-app .sk-group:not(:has(button:not([hidden]), details:not([hidden]))) { display: none !important; }
   #skeletons-app pre { overflow-x: auto; font-size: 1rem; line-height: 1.3; padding: 0.75rem; }
   /* Fret numbers on the tab: clickable, with a bigger invisible target. */
   #skeletons-app #sk-tab .sk-tabnum { position: relative; cursor: pointer; }
@@ -182,6 +182,8 @@ permalink: /skeletons/
 
 
   @media (min-width: 801px) {
+    /* The dock is at the bottom of the screen: its menu opens upwards. */
+    #skeletons-app .sk-pop.sk-up { top: auto; bottom: calc(100% + 4px); }
     #skeletons-app .sk-dock {
       position: sticky;
       bottom: 0;
@@ -301,9 +303,13 @@ permalink: /skeletons/
         <div class="sk-bar">
           <span id="sk-modes" class="sk-group" hidden></span>
           <span class="sk-group">
-            <button id="sk-triads" type="button">Triads</button>
-            <select id="sk-triad-reach" aria-label="Triad reach"></select>
-            <select id="sk-triad-kinds" aria-label="Triad types"></select>
+            <details id="sk-triads-menu" class="sk-display" hidden>
+              <summary>Triads</summary>
+              <div class="sk-pop sk-up">
+                <span class="sk-field"><span>Where </span><select id="sk-triad-reach"></select></span>
+                <span class="sk-field"><span>Type </span><select id="sk-triad-kinds"></select></span>
+              </div>
+            </details>
           </span>
           <span class="sk-group">
           <button id="sk-compare" type="button">Convert</button>

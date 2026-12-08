@@ -21,6 +21,7 @@
     get api() { return api; },
     get current() { return current; },
     get plain() { return $("sk-triad-kinds").value === "plain"; },
+    runTriads: function () { runTriads(); },
     show: function (result) { render(result); },
   };
 
@@ -229,7 +230,8 @@
     $("sk-output").hidden = false;
     $("sk-tab").textContent = result.text;
     renderModes(result.modes);
-    $("sk-triads").hidden = !result.triads;
+    $("sk-triads-menu").hidden = !result.triads;
+    $("sk-triads-menu").open = false;
     $("sk-compare").hidden = !result.compare;
     clear($("sk-triad-list"));
     $("sk-triad-text").textContent = "";
@@ -263,6 +265,13 @@
   }
 
   
+  // Show the triads with the choices made in the Triads menu. The staff script
+  // hears "sk-triads-start" first, so it can reset its voicing plan.
+  function runTriads() {
+    window.dispatchEvent(new Event("sk-triads-start"));
+    showTriads($("sk-triad-reach").value === "adjacent");
+  }
+
   function showTriads(adjacent) {
     var triads = call("triads", {
       state: current.state,
@@ -307,23 +316,30 @@
       api = await loadPython();
       kinds = JSON.parse(api.kinds_info());
       buildControls();
-      $("sk-triads").addEventListener("click", function () {
-        showTriads($("sk-triad-reach").value === "adjacent");
+      // The Triads button opens a menu (Where, Type) and shows the triads with
+      // those choices; changing a choice shows them again.
+      var menu = $("sk-triads-menu");
+      menu.addEventListener("toggle", function () {
+        if (!menu.open) {
+          return;
+        }
+        var pop = menu.querySelector(".sk-pop");
+        pop.style.top = window.innerWidth <= 800
+          ? (menu.getBoundingClientRect().bottom + 4) + "px"
+          : "";
+        runTriads();
       });
-      // Changing either triad choice redraws the list that is on screen.
       ["sk-triad-reach", "sk-triad-kinds"].forEach(function (id) {
-        $(id).addEventListener("change", function () {
-          if ($("sk-triad-list").children.length) {
-            $("sk-triads").click();
+        $(id).addEventListener("change", runTriads);
+      });
+      // The Options and Triads menus float; they close when you click elsewhere.
+      document.addEventListener("click", function (event) {
+        ["#skeletons-app .sk-options", "#sk-triads-menu"].forEach(function (selector) {
+          var floating = document.querySelector(selector);
+          if (floating && floating.open && !floating.contains(event.target)) {
+            floating.open = false;
           }
         });
-      });
-      // The Options menu floats; it closes when you click elsewhere.
-      document.addEventListener("click", function (event) {
-        var options = document.querySelector("#skeletons-app .sk-options");
-        if (options && options.open && !options.contains(event.target)) {
-          options.open = false;
-        }
       });
       setStatus("");
       window.dispatchEvent(new Event("sk-ready"));

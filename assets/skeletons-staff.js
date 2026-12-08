@@ -695,18 +695,18 @@
     showOptions();
   });
   $("sk-generate").addEventListener("click", function () { origin = null; });
-  ["sk-triads", "sk-compare"].forEach(function (id) {
-    $(id).addEventListener("click", function () {
-      if (id !== "sk-compare") {
-        plan = null;
-        clear($("sk-open"));
-        setTimeout(function () { defaultPlan($("sk-triad-reach").value === "adjacent"); }, 0);
-      }
-      var stale = $("sk-voicings");
-      if (stale) {
-        stale.remove();
-      }
-    });
+  function dropVoicings() {
+    var stale = $("sk-voicings");
+    if (stale) {
+      stale.remove();
+    }
+  }
+  $("sk-compare").addEventListener("click", dropVoicings);
+  window.addEventListener("sk-triads-start", function () {
+    plan = null;
+    clear($("sk-open"));
+    setTimeout(function () { defaultPlan($("sk-triad-reach").value === "adjacent"); }, 0);
+    dropVoicings();
   });
 
   // A triad was picked: offer its voicings, and play the planned (or first) one.
@@ -788,7 +788,7 @@
         });
       }));
       row.appendChild(button("Reset order", function () {
-        $("sk-triads").click();
+        window.skeletons.runTriads();
       }));
     }
     list.insertAdjacentElement("afterend", row);
