@@ -16,7 +16,6 @@
   var kinds = [];
   var current = null; // {state, mode} of the skeleton on show
   var keepNature = false; // true while a change of nature runs Generate
-  var lastTriads = null; // the id of the triads button used last
 
   window.skeletons = {
     get api() { return api; },
@@ -171,7 +170,8 @@
   function buildControls() {
     fill($("sk-grouping"), [["", "random"], ["1", "1"], ["2", "2"], ["3", "3"]]);
     fill($("sk-shflat"), [["#", "sharps"], ["b", "flats"]]);
-    fill($("sk-triad-kinds"), [["all", "All triads"], ["plain", "Major and minor only"]]);
+    fill($("sk-triad-reach"), [["adjacent", "Adjacent"], ["anywhere", "Anywhere"]]);
+    fill($("sk-triad-kinds"), [["all", "All"], ["plain", "Simple"]]);
     fillStartNotes();
     $("sk-shflat").addEventListener("change", fillStartNotes);
     $("sk-grouping").addEventListener("change", fillLengths);
@@ -229,8 +229,7 @@
     $("sk-output").hidden = false;
     $("sk-tab").textContent = result.text;
     renderModes(result.modes);
-    $("sk-triads-simple").hidden = !result.triads;
-    $("sk-triads-full").hidden = !result.triads;
+    $("sk-triads").hidden = !result.triads;
     $("sk-compare").hidden = !result.compare;
     clear($("sk-triad-list"));
     $("sk-triad-text").textContent = "";
@@ -265,7 +264,6 @@
 
   
   function showTriads(adjacent) {
-    lastTriads = adjacent ? "sk-triads-simple" : "sk-triads-full";
     var triads = call("triads", {
       state: current.state,
       mode: current.mode,
@@ -309,17 +307,16 @@
       api = await loadPython();
       kinds = JSON.parse(api.kinds_info());
       buildControls();
-      $("sk-triads-simple").addEventListener("click", function () {
-        showTriads(true);
+      $("sk-triads").addEventListener("click", function () {
+        showTriads($("sk-triad-reach").value === "adjacent");
       });
-      $("sk-triads-full").addEventListener("click", function () {
-        showTriads(false);
-      });
-      // Changing the triad choice redraws the list that is on screen.
-      $("sk-triad-kinds").addEventListener("change", function () {
-        if (lastTriads && $("sk-triad-list").children.length) {
-          $(lastTriads).click();
-        }
+      // Changing either triad choice redraws the list that is on screen.
+      ["sk-triad-reach", "sk-triad-kinds"].forEach(function (id) {
+        $(id).addEventListener("change", function () {
+          if ($("sk-triad-list").children.length) {
+            $("sk-triads").click();
+          }
+        });
       });
       // The Options menu floats; it closes when you click elsewhere.
       document.addEventListener("click", function (event) {

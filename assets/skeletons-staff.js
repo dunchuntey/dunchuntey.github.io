@@ -695,12 +695,12 @@
     showOptions();
   });
   $("sk-generate").addEventListener("click", function () { origin = null; });
-  ["sk-triads-simple", "sk-triads-full", "sk-compare"].forEach(function (id) {
+  ["sk-triads", "sk-compare"].forEach(function (id) {
     $(id).addEventListener("click", function () {
       if (id !== "sk-compare") {
         plan = null;
         clear($("sk-open"));
-        setTimeout(function () { defaultPlan(id === "sk-triads-simple"); }, 0);
+        setTimeout(function () { defaultPlan($("sk-triad-reach").value === "adjacent"); }, 0);
       }
       var stale = $("sk-voicings");
       if (stale) {
@@ -788,7 +788,7 @@
         });
       }));
       row.appendChild(button("Reset order", function () {
-        $(event.detail.adjacent ? "sk-triads-simple" : "sk-triads-full").click();
+        $("sk-triads").click();
       }));
     }
     list.insertAdjacentElement("afterend", row);
