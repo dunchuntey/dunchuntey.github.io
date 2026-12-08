@@ -24,8 +24,6 @@ permalink: /skeletons/
   #skeletons-app .sk-side {
     position: sticky;
     top: 0.8rem;
-    max-height: calc(100vh - 1.6rem);
-    overflow-y: auto;
   }
   #skeletons-app .sk-box { border: 1px solid #2E8B7C; border-radius: 4px; padding: 0.5rem 0.7rem; }
   #skeletons-app .sk-name { display: block; font-weight: bold; margin-bottom: 0.4rem; }
@@ -53,8 +51,23 @@ permalink: /skeletons/
     #skeletons-app .sk-gen-img { height: 2.2rem; }
   }
   #skeletons-app label.sk-check { display: block; width: auto; margin: 0.4rem 0 0.5rem 0; cursor: pointer; }
-  #skeletons-app .sk-options summary { cursor: pointer; color: #7CC9A0; font-size: 0.9rem; }
-  #skeletons-app .sk-options-body { margin-top: 0.4rem; }
+  /* The Options menu looks like the Display menu and floats over the page, so
+     opening it never pushes the seed buttons or the footer down. */
+  #skeletons-app .sk-options { position: relative; }
+  #skeletons-app .sk-options-body {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding: 0.4rem 0.6rem;
+    background: #00665A;
+    border: 1px solid #2E8B7C;
+    border-radius: 4px;
+  }
+  #skeletons-app .sk-options-body .sk-row { margin: 0.2rem 0; }
+  /* No footer on this page. */
+  .site-footer { display: none; }
   #skeletons-app .sk-row { margin: 0.25rem 0; }
   #skeletons-app label { display: inline-block; width: 7.5rem; font-size: 0.9rem; }
   #skeletons-app .sk-row select,
@@ -81,7 +94,8 @@ permalink: /skeletons/
 
   /* The Display menu floats over the page, so it never moves the buttons. */
   #skeletons-app .sk-display { position: relative; }
-  #skeletons-app .sk-display summary {
+  #skeletons-app .sk-display summary,
+  #skeletons-app .sk-options summary {
     cursor: pointer;
     list-style: none;
     font-size: 0.9rem;
@@ -91,7 +105,9 @@ permalink: /skeletons/
     border: 1px solid #7FE89D;
     border-radius: 3px;
   }
-  #skeletons-app .sk-display summary::-webkit-details-marker { display: none; }
+  #skeletons-app .sk-options summary { display: inline-block; }
+  #skeletons-app .sk-display summary::-webkit-details-marker,
+  #skeletons-app .sk-options summary::-webkit-details-marker { display: none; }
   #skeletons-app .sk-pop {
     position: absolute;
     top: calc(100% + 4px);

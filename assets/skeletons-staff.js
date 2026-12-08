@@ -75,6 +75,34 @@
 
   // ---- Controls ---------------------------------------------------------------
 
+  // A button that opens a floating menu; it closes when you click elsewhere.
+  // appendChild puts a choice into the menu.
+  function dropdown(title) {
+    var details = make("details", "", { className: "sk-display" });
+    details.appendChild(make("summary", title));
+    var pop = make("div", "", { className: "sk-pop" });
+    details.appendChild(pop);
+    details.addEventListener("toggle", function () {
+      if (!details.open) {
+        return;
+      }
+      if (window.innerWidth <= 800) {
+        pop.style.top = (details.getBoundingClientRect().bottom + 4) + "px";
+      } else {
+        pop.style.top = "";
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (details.open && !details.contains(event.target)) {
+        details.open = false;
+      }
+    });
+    return {
+      details: details,
+      appendChild: function (element) { pop.appendChild(element); },
+    };
+  }
+
   function choice(key, label, options) {
     var row = make("span", "", { className: "sk-field" });
     var select = make("select");
@@ -114,35 +142,20 @@
     playChordButton.disabled = true;   // greyed out until notes are chosen
     play.appendChild(playChordButton);
     play.appendChild(button("Stop", stopAll));
-    var display = make("details", "", { className: "sk-display" });
-    display.appendChild(make("summary", "Display"));
-    var pop = make("div", "", { className: "sk-pop" });
-    pop.appendChild(choice("layout", "Staff", [
-      ["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"],
-    ]));
-    pop.appendChild(choice("sound", "Sound", Object.keys(SOUNDS).map(function (id) {
+    // Two floating menus on the play row: Sound, then Display.
+    var sound = dropdown("Sound");
+    sound.appendChild(choice("sound", "Sound", Object.keys(SOUNDS).map(function (id) {
       return [id, SOUNDS[id].label];
     })));
-    pop.appendChild(choice("view", "Show", [
+    play.appendChild(sound.details);
+    var display = dropdown("Display");
+    display.appendChild(choice("layout", "Staff", [
+      ["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"],
+    ]));
+    display.appendChild(choice("view", "Show", [
       ["both", "Notation and tab"], ["staff", "Notation only"], ["tab", "Tab only"],
     ]));
-    display.appendChild(pop);
-    play.appendChild(display);
-    display.addEventListener("toggle", function () {
-      if (!display.open) {
-        return;
-      }
-      if (window.innerWidth <= 800) {
-        pop.style.top = (display.getBoundingClientRect().bottom + 4) + "px";
-      } else {
-        pop.style.top = "";
-      }
-    });
-    document.addEventListener("click", function (event) {
-      if (display.open && !display.contains(event.target)) {
-        display.open = false;
-      }
-    });
+    play.appendChild(display.details);
     host = make("div", "", { id: "sk-staff" });
     $("sk-staff-box").appendChild(host);
     var chord = make("p", "", { id: "sk-chord" });

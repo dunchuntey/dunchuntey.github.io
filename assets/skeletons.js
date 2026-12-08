@@ -321,6 +321,13 @@
           $(lastTriads).click();
         }
       });
+      // The Options menu floats; it closes when you click elsewhere.
+      document.addEventListener("click", function (event) {
+        var options = document.querySelector("#skeletons-app .sk-options");
+        if (options && options.open && !options.contains(event.target)) {
+          options.open = false;
+        }
+      });
       setStatus("");
       window.dispatchEvent(new Event("sk-ready"));
     } catch (error) {
