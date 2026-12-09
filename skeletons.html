@@ -6,6 +6,8 @@ permalink: /skeletons/
 <style>
   .post-header { display: none; }
   .site-title { display: none; }   /* no blog title above the tool */
+  /* The header (and so the open burger menu) paints above the tool's buttons. */
+  .site-header { position: relative; z-index: 100; }
   .page-content { padding-top: 0.6rem; }
 
   #skeletons-app {
