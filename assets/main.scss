@@ -67,7 +67,7 @@ button:hover, select:hover { border-color: #b9f0aa; }
 :root {
   --sk-ink: #{$text-color};         // staff lines
   --sk-note: #34003b;             // unselected notes E1AAF0
-  --sk-sel: #E1AAF0;                // selected notes
+  --sk-sel: #E1AAF0;                // selected notes FFE9A6
   --sk-back: #{$background-color};  // behind the staff
 }
 
