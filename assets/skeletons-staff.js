@@ -7,11 +7,16 @@
 
   var SOUNDS = {
     tone: { label: "Plain tone", shape: "triangle", partials: [[1, 1]], attack: 0.02, length: 1.6 },
-    pluck: { label: "Plucked string" },
+    // Plucked strings: damping is how fast the string loses its tone (lower is
+    // shorter), length is how long the note is rendered, level is its loudness.
+    pluck: { label: "Pluck", damping: 0.498, length: 2.5, level: 1 },
+    muted: { label: "Muted pluck", damping: 0.494, length: 1.2, level: 0.7 },
     sine: { label: "Pure sine", shape: "sine", partials: [[1, 1]], attack: 0.02, length: 1.6 },
     organ: { label: "Organ", shape: "sine", partials: [[1, 1], [2, 0.6], [3, 0.4], [4, 0.25]], attack: 0.03, length: 2 },
     bell: { label: "Bell", shape: "sine", partials: [[1, 1], [2.76, 0.5], [5.4, 0.3], [8.93, 0.15]], attack: 0.005, length: 3 },
   };
+
+  var OCTAVES = 2;     // how far the sound can be moved up or down, in octaves
 
   var settings = load();
   var data = null;     // {notes, line} of the skeleton on show
@@ -31,6 +36,7 @@
       layout: saved.layout || "guitar",
       sound: saved.sound || "tone",
       view: saved.view || "both",
+      octave: Math.max(-OCTAVES, Math.min(OCTAVES, Math.round(Number(saved.octave) || 0))),
     };
   }
 
@@ -126,6 +132,29 @@
     return list;
   }
 
+  // Small -1 and +1 buttons that move the sound up or down by an octave.
+  function octaveRow() {
+    var row = make("span", "", { className: "sk-octave" });
+    var label = make("span", "");
+    var down = button("-1", function () { shift(-1); });
+    var up = button("+1", function () { shift(1); });
+    function show() {
+      label.textContent = "Octave " + (settings.octave > 0 ? "+" : "") + settings.octave;
+      down.disabled = settings.octave <= -OCTAVES;
+      up.disabled = settings.octave >= OCTAVES;
+    }
+    function shift(by) {
+      settings.octave = Math.max(-OCTAVES, Math.min(OCTAVES, settings.octave + by));
+      save();
+      show();
+    }
+    row.appendChild(down);
+    row.appendChild(label);
+    row.appendChild(up);
+    show();
+    return row;
+  }
+
   // Makes a menu in the page (a details element with a .sk-pop in it) float:
   // it closes on a click elsewhere, and onOpen runs each time it opens.
   function floatMenu(details, onOpen) {
@@ -186,6 +215,8 @@
       "#sk-chord { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin: 0.3rem 0; min-height: 2.2rem; }",
       "#sk-chord button { margin: 0; }",
       "#sk-chord span { flex: 1; }",
+      "#skeletons-app .sk-octave { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }",
+      "#skeletons-app .sk-octave button { font-size: 0.8rem; padding: 0.1rem 0.45rem; }",
     ].join("\n")));
     var play = $("sk-play");
     play.appendChild(button("Play", playLine));
@@ -238,6 +269,7 @@
       showSound();
       sound.details.open = false;
     }));
+    sound.appendChild(octaveRow());
     play.appendChild(sound.details);
     var display = dropdown("Display");
     display.appendChild(choice("layout", "Staff", [
@@ -502,14 +534,17 @@
 
   function sound(pitch, when, volume) {
     var ctx = context();
-    var freq = 440 * Math.pow(2, (pitch - 69) / 12);
+    var freq = 440 * Math.pow(2, (pitch + 12 * settings.octave - 69) / 12);
     var gain = ctx.createGain();
     var preset = SOUNDS[settings.sound] || SOUNDS.tone;
     gain.connect(output());
     if (!preset.partials) {
       // A plucked string: noise fed round a short loop that smooths it.
       var rate = ctx.sampleRate;
-      var size = Math.floor(rate * 2.5);
+      var seconds = preset.length || 2.5;
+      var damping = preset.damping || 0.498;
+      var level = volume * (preset.level || 1);
+      var size = Math.floor(rate * seconds);
       var period = Math.max(2, Math.round(rate / freq));
       var buffer = ctx.createBuffer(1, size, rate);
       var out = buffer.getChannelData(0);
@@ -520,12 +555,15 @@
       for (var j = 0, p = 0; j < size; j++) {
         var next = (p + 1) % period;
         out[j] = ring[p];
-        ring[p] = 0.498 * (ring[p] + ring[next]);
+        ring[p] = damping * (ring[p] + ring[next]);
         p = next;
       }
       var source = ctx.createBufferSource();
       source.buffer = buffer;
-      gain.gain.value = volume;
+      gain.gain.value = level;
+      // A short fade at the end, so a note cut off while still sounding does not click.
+      gain.gain.setValueAtTime(level, when + seconds - 0.15);
+      gain.gain.linearRampToValueAtTime(0, when + seconds);
       source.connect(gain);
       source.start(when);
       return;
