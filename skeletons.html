@@ -21,7 +21,6 @@ permalink: /skeletons/
     gap: 1.2rem;
     align-items: start;
   }
-  #skeletons-app #sk-description { min-height: 3.1em; margin-bottom: 0; }
   #skeletons-app .sk-layout > *,
   #skeletons-app .sk-stage > * { min-width: 0; }
   #skeletons-app .sk-side {
@@ -245,7 +244,6 @@ permalink: /skeletons/
     #skeletons-app #sk-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
     #skeletons-app #sk-controls .sk-box { flex: 1 1 9rem; padding: 0.3rem 0.5rem; min-width: 0; }
     #skeletons-app #sk-controls #sk-kind { width: auto; max-width: 60%; }
-    #skeletons-app #sk-description { display: none; }
     #skeletons-app #sk-generate { width: auto; flex: none; margin: 0; padding: 0.4rem 0.9rem; font-size: 1rem; }
     #skeletons-app label.sk-check { flex: 1 1 100%; margin: 0; }
     #skeletons-app #sk-message,
@@ -265,13 +263,12 @@ permalink: /skeletons/
     <div id="sk-controls" class="sk-side" hidden>
       <button id="sk-generate" type="button" aria-label="Generate"><span class="sk-gen-img"></span></button>
 
-      <div class="sk-box" style="padding-left: 0px;padding-right: 130px;">
+      <div class="sk-box" style="padding-right: 195px;padding-left: 20px;">
         <details id="sk-kind-menu" class="sk-display">
           <summary id="sk-kind-name"></summary>
           <div class="sk-pop"><span id="sk-kind-list" class="sk-list"></span></div>
         </details>
         <select id="sk-kind" aria-label="Nature" hidden></select>
-        <p id="sk-description" class="sk-hint" style="height: 81.6px;width: 190px;"></p>
       </div>
 
       <label class="sk-check"><input type="checkbox" id="sk-random-kind"> Randomise nature</label>

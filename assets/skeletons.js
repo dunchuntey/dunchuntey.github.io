@@ -178,7 +178,6 @@
     Array.prototype.forEach.call($("sk-kind-list").children, function (item) {
       item.classList.toggle("sk-on", item.dataset.kind === kind.id);
     });
-    $("sk-description").textContent = kind.description;
     FIELD_IDS.forEach(function (id) {
       $("sk-row-" + id).hidden = kind.fields.indexOf(id) === -1;
     });
