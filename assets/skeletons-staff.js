@@ -230,7 +230,7 @@
       "#sk-chord { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin: 0.3rem 0; min-height: 2.2rem; }",
       "#sk-chord button { margin: 0; }",
       "#sk-chord span { flex: 1; }",
-      "#skeletons-app .sk-octave { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }",
+      "#skeletons-app .sk-octave { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; color: #003933; }",
       "#skeletons-app .sk-octave button { font-size: 0.8rem; padding: 0.1rem 0.45rem; }",
     ].join("\n")));
     var play = $("sk-play");
