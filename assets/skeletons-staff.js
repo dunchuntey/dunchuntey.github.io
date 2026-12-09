@@ -6,14 +6,29 @@
   "use strict";
 
   var SOUNDS = {
+    // Each sound is a mix of partials: [pitch ratio, level, decay, detune in cents].
+    // decay (optional) is how much of the note's length that partial lasts (1 = all);
+    // detune is optional. attack and length are in seconds. release (optional) makes
+    // the note hold its level and fade only at the end. filter (optional) is a low-pass
+    // in Hz, and level scales the loudness.
     tone: { label: "Plain tone", shape: "triangle", partials: [[1, 1]], attack: 0.02, length: 1.6 },
-    // Plucked strings: damping is how fast the string loses its tone (lower is
+    // A muted plucked string: damping is how fast the string loses its tone (lower is
     // shorter), length is how long the note is rendered, level is its loudness.
-    pluck: { label: "Pluck", damping: 0.498, length: 2.5, level: 1 },
     muted: { label: "Muted pluck", damping: 0.494, length: 1.2, level: 0.7 },
-    sine: { label: "Pure sine", shape: "sine", partials: [[1, 1]], attack: 0.02, length: 1.6 },
+    marimba: {
+      label: "Marimba", shape: "sine", attack: 0.003, length: 1.1, level: 1.6,
+      partials: [[1, 1, 1], [4, 0.5, 0.25], [9.9, 0.12, 0.1]],
+    },
+    epiano: {
+      label: "E. piano", shape: "sine", attack: 0.004, length: 2.2,
+      partials: [[1, 1, 1], [2, 0.35, 0.6], [3, 0.12, 0.4], [7.1, 0.25, 0.1]],
+    },
     organ: { label: "Organ", shape: "sine", partials: [[1, 1], [2, 0.6], [3, 0.4], [4, 0.25]], attack: 0.03, length: 2 },
-    bell: { label: "Bell", shape: "sine", partials: [[1, 1], [2.76, 0.5], [5.4, 0.3], [8.93, 0.15]], attack: 0.005, length: 3 },
+    strings: {
+      label: "Sustained strings", shape: "sawtooth", attack: 0.25, length: 2.4, release: 0.5,
+      filter: 2200, level: 0.8,
+      partials: [[1, 1, 1, -7], [1, 1, 1, 0], [1, 1, 1, 7]],
+    },
   };
 
   var OCTAVES = 2;     // how far the sound can be moved up or down, in octaves
@@ -34,7 +49,7 @@
     } catch (error) {}
     return {
       layout: saved.layout || "guitar",
-      sound: saved.sound || "tone",
+      sound: SOUNDS.hasOwnProperty(saved.sound) ? saved.sound : "tone",
       view: saved.view || "both",
       octave: Math.max(-OCTAVES, Math.min(OCTAVES, Math.round(Number(saved.octave) || 0))),
     };
@@ -569,17 +584,37 @@
       return;
     }
     var total = preset.partials.reduce(function (sum, part) { return sum + part[1]; }, 0);
+    var peak = volume * (preset.level || 1);
+    var bus = gain;   // where the partials go: through the filter, if there is one
+    if (preset.filter) {
+      bus = ctx.createBiquadFilter();
+      bus.type = "lowpass";
+      bus.frequency.value = preset.filter;
+      bus.connect(gain);
+    }
     gain.gain.setValueAtTime(0, when);
-    gain.gain.linearRampToValueAtTime(volume, when + preset.attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, when + preset.length);
+    gain.gain.linearRampToValueAtTime(peak, when + preset.attack);
+    if (preset.release) {
+      gain.gain.setValueAtTime(peak, when + preset.length - preset.release);
+      gain.gain.linearRampToValueAtTime(0.0001, when + preset.length);
+    } else {
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + preset.length);
+    }
     preset.partials.forEach(function (part) {
       var osc = ctx.createOscillator();
       var level = ctx.createGain();
       osc.type = preset.shape;
       osc.frequency.value = freq * part[0];
-      level.gain.value = part[1] / total;
+      if (part[3]) {
+        osc.detune.value = part[3];
+      }
+      level.gain.setValueAtTime(part[1] / total, when);
+      if (part[2] && part[2] < 1) {
+        // This partial dies away sooner than the note as a whole.
+        level.gain.exponentialRampToValueAtTime(0.0001, when + preset.length * part[2]);
+      }
       osc.connect(level);
-      level.connect(gain);
+      level.connect(bus);
       osc.start(when);
       osc.stop(when + preset.length + 0.1);
     });
