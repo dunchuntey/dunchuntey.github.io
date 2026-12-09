@@ -221,7 +221,7 @@
       // The chord prompt floats just under the play buttons: it takes no room.
       "#sk-chord-hint { position: absolute; left: 0; top: 100%; margin-top: 0.15rem; z-index: 5;",
       "  max-width: calc(100vw - 2rem); padding: 0.2rem 0.6rem; border-radius: 3px; font-size: 0.9rem;",
-      "  background: #003933; color: #E1AAF0; border: 1px solid #E1AAF0",
+      "  background: #003933; color: #E1AAF0; border: 1px solid #E1AAF0;",
       "  pointer-events: none; opacity: 0; transform: translateY(-4px);",
       "  transition: opacity 0.25s ease, transform 0.25s ease; }",
       "#sk-chord-hint.sk-hint-on { opacity: 1; transform: none; }",
