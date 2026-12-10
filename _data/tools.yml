@@ -9,6 +9,7 @@
   url: /skeletons/
   description: Unearth and befriend a variety of musical skeletons.
   image: /assets/images/skeletons.webp
+  title_image: /assets/images/skeletons-title.png
   image_focus: center 65%
   image_alt: Skeletons playing trumpets and drums in a woodcut
 
