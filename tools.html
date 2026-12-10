@@ -36,10 +36,11 @@ permalink: /tools/
     flex-direction: column;
     flex: 1;
     padding: 0.9rem 1.1rem 1rem 1.1rem;
-    color:#34003b;
   }
   .tool-card h2 { margin: 0 0 0.4rem 0; font-size: 1.4rem; }
   .tool-card h2 a { text-decoration: none; }
+  /* A tool can show a picture of its name instead of the plain text. */
+  .tool-title-image { display: block; height: 3rem; width: auto; max-width: 100%; }
   .tool-card h2 a::after { content: ""; position: absolute; inset: 0; }
   .tool-card p { margin: 0 0 0.5rem 0; }
   .tool-links {
@@ -75,7 +76,7 @@ permalink: /tools/
     <div class="tool-image"></div>
     {% endif %}
     <div class="tool-body">
-      <h2><a href="{{ tool.url | relative_url }}">{{ tool.name }}</a></h2>
+      <h2><a href="{{ tool.url | relative_url }}">{% if tool.title_image %}<img class="tool-title-image" src="{{ tool.title_image | relative_url }}" alt="{{ tool.name }}">{% else %}{{ tool.name }}{% endif %}</a></h2>
       <p>{{ tool.description }}</p>
       <p class="tool-links">{% if tool.wiki %}<a href="{{ tool.wiki | relative_url }}">Wiki</a>{% else %}<span class="tool-soon">Wiki soon</span>{% endif %}</p>
     </div>
