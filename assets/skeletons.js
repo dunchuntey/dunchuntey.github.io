@@ -174,7 +174,10 @@
 
   function updateFields() {
     var kind = selectedKind();
-    $("sk-kind-name").textContent = kindLabel(kind.id);
+    Array.prototype.forEach.call(
+      $("sk-kind-name").querySelectorAll(".sk-sizer > span"),
+      function (name) { name.classList.toggle("sk-now", name.dataset.kind === kind.id); }
+    );
     Array.prototype.forEach.call($("sk-kind-list").children, function (item) {
       item.classList.toggle("sk-on", item.dataset.kind === kind.id);
     });
@@ -220,6 +223,15 @@
       })
     );
     $("sk-kind").value = "reprobate";
+    // The Nature button holds every nature's name, stacked, and shows only the
+    // current one, so the button never changes size.
+    var sizer = make("span", "", "sk-sizer");
+    kinds.forEach(function (kind) {
+      var name = make("span", kindLabel(kind.id));
+      name.dataset.kind = kind.id;
+      sizer.appendChild(name);
+    });
+    $("sk-kind-name").appendChild(sizer);
     // The nature menu: its button names the nature on show; its list picks one.
     // (The hidden select underneath holds the value; the page changes it too,
     // when a seed or a conversion opens another nature.)
@@ -228,12 +240,26 @@
       item.type = "button";
       item.dataset.kind = kind.id;
       item.addEventListener("click", function () {
-        $("sk-kind-menu").open = false;
+        $("sk-nature").querySelector(".sk-pop").hidden = true;
         chooseNature(kind.id);
       });
       $("sk-kind-list").appendChild(item);
     });
-    floatMenu($("sk-kind-menu"), function () {});
+    // The Nature button opens its list under it; a click elsewhere closes it.
+    var naturePop = $("sk-nature").querySelector(".sk-pop");
+    $("sk-kind-name").addEventListener("click", function () {
+      naturePop.hidden = !naturePop.hidden;
+      if (!naturePop.hidden) {
+        naturePop.style.top = window.innerWidth <= 800
+          ? ($("sk-kind-name").getBoundingClientRect().bottom + 4) + "px"
+          : "";
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (!$("sk-nature").contains(event.target)) {
+        naturePop.hidden = true;
+      }
+    });
     $("sk-kind").addEventListener("change", updateFields);
     $("sk-generate").addEventListener("click", generate);
     updateFields();

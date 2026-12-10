@@ -234,7 +234,11 @@
       "#skeletons-app .sk-octave button { font-size: 0.8rem; padding: 0.1rem 0.45rem; }",
     ].join("\n")));
     var play = $("sk-play");
-    play.appendChild(button("Play", playLine));
+    // Three groups with a separator between them: Play, Play chord and Stop; then
+    // the Nature button (already in the page); then Sound and Options.
+    var transport = make("span", "", { className: "sk-group" });
+    play.insertBefore(transport, $("sk-nature"));
+    transport.appendChild(button("Play", playLine));
     // Greyed out until notes are chosen; pressed then, it shows the prompt.
     playChordButton = button("Play chord", function () {
       if (!selected.length) {
@@ -246,7 +250,7 @@
     });
     playChordButton.classList.add("sk-idle");
     playChordButton.setAttribute("aria-disabled", "true");
-    play.appendChild(playChordButton);
+    transport.appendChild(playChordButton);
     var hint = make("span", "Click notes on staff or tab to make a chord.", { id: "sk-chord-hint" });
     hint.setAttribute("role", "status");
     play.appendChild(hint);
@@ -258,7 +262,7 @@
     }
     document.addEventListener("click", hideHint);
     document.addEventListener("keydown", function () { hideHint(); });
-    play.appendChild(button("Stop", stopAll));
+    transport.appendChild(button("Stop", stopAll));
     // Two floating menus on the play row: Sound, then Display.
     var sound = dropdown("");
     // The button names the sound in use. Every name sits in the button, stacked,
@@ -285,15 +289,20 @@
       sound.details.open = false;
     }));
     sound.appendChild(octaveRow());
-    play.appendChild(sound.details);
-    var display = dropdown("Display");
+    var menus = make("span", "", { className: "sk-group" });
+    play.appendChild(menus);
+    menus.appendChild(sound.details);
+    var display = dropdown("Options");
     display.appendChild(choice("layout", "Staff", [
       ["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"],
     ]));
     display.appendChild(choice("view", "Show", [
       ["both", "Notation and tab"], ["staff", "Notation only"], ["tab", "Tab only"],
     ]));
-    play.appendChild(display.details);
+    // The start note, length, grouping and symbols choices live in this menu too.
+    display.appendChild($("sk-option-rows"));
+    $("sk-option-rows").hidden = false;
+    menus.appendChild(display.details);
     host = make("div", "", { id: "sk-staff" });
     $("sk-staff-box").appendChild(host);
     var chord = make("p", "", { id: "sk-chord" });

@@ -131,7 +131,9 @@ permalink: /skeletons/
     border-radius: 4px;
   }
   #skeletons-app .sk-pop .sk-field { margin: 0; white-space: nowrap; color: #003933; }
-
+  #skeletons-app .sk-pop label { color: #003933; }
+  #skeletons-app .sk-menu { position: relative; }
+  #skeletons-app #sk-play { margin: 0.3rem 0; }
   #skeletons-app .sk-stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr) fit-content(55%);
@@ -211,7 +213,7 @@ permalink: /skeletons/
      Change the number below to move the Open / Copy seed buttons down (bigger)
      or up (smaller) in the left column. Not used on phones. */
   @media (min-width: 801px) {
-    #skeletons-app .sk-side .sk-seed { margin-top: 5rem; }
+    #skeletons-app .sk-side .sk-seed { margin-top: 0.2rem; }
   }
 
   /* Side by side with the controls, the play buttons start level with the top of
@@ -263,19 +265,15 @@ permalink: /skeletons/
   <div class="sk-layout">
     <div id="sk-controls" class="sk-side" hidden>
       <button id="sk-generate" type="button" aria-label="Generate"><span class="sk-gen-img"></span></button>
-      <div class="sk-box" style="padding-right: 195px;padding-left: 20px;">
-        <details id="sk-kind-menu" class="sk-display">
-          <summary id="sk-kind-name"></summary>
-          <div class="sk-pop"><span id="sk-kind-list" class="sk-list"></span></div>
-        </details>
-        <select id="sk-kind" aria-label="Nature" hidden></select>
+      <div class="sk-seed">
+        <button id="sk-seed-open" type="button" title="Paste saved seed">Open</button>
+        <button id="sk-seed-copy" type="button" title="Copy skeleton seed">Copy</button>
+        <input id="sk-seed" type="text" placeholder="Paste skeleton seed here, then press Enter" spellcheck="false" autocomplete="off" aria-label="Skeleton seed" hidden>
       </div>
       <label class="sk-check"><input type="checkbox" id="sk-random-kind"> Randomise nature</label>
       <p id="sk-message" class="sk-error" hidden></p>
 
-      <details class="sk-options">
-        <summary>Options</summary>
-        <div class="sk-options-body">
+      <div id="sk-option-rows" hidden>
           <div class="sk-row" id="sk-row-fret">
             <label for="sk-fret">Start note</label>
             <select id="sk-fret"></select>
@@ -292,19 +290,18 @@ permalink: /skeletons/
             <label for="sk-shflat">Symbols</label>
             <select id="sk-shflat"></select>
           </div>
-        </div>
-      </details>
-
-      <div class="sk-seed">
-        <button id="sk-seed-open" type="button" title="Paste saved seed">Open</button>
-        <button id="sk-seed-copy" type="button" title="Copy skeleton seed">Copy</button>
-        <input id="sk-seed" type="text" placeholder="Paste skeleton seed here, then press Enter" spellcheck="false" autocomplete="off" aria-label="Skeleton seed" hidden>
       </div>
     </div>
 
     <div id="sk-output" hidden>
       <p id="sk-back"></p>
-      <p id="sk-play"></p>
+      <div id="sk-play">
+        <span id="sk-nature" class="sk-group sk-menu">
+          <button id="sk-kind-name" type="button"></button>
+          <div class="sk-pop" hidden><span id="sk-kind-list" class="sk-list"></span></div>
+          <select id="sk-kind" aria-label="Nature" hidden></select>
+        </span>
+      </div>
       <div class="sk-stage">
         <div class="sk-left">
           <div id="sk-staff-box"></div>
