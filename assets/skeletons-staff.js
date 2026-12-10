@@ -300,8 +300,9 @@
       ["both", "Notation and tab"], ["staff", "Notation only"], ["tab", "Tab only"],
     ]));
     // The start note, length, grouping and symbols choices live in this menu too.
-    display.appendChild($("sk-option-rows"));
-    $("sk-option-rows").hidden = false;
+    var rows = $("sk-option-rows");
+    rows.hidden = false;
+    display.appendChild(rows);
     menus.appendChild(display.details);
     host = make("div", "", { id: "sk-staff" });
     $("sk-staff-box").appendChild(host);
