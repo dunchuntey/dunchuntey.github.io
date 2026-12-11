@@ -1,23 +1,26 @@
+# An overview of the skeleton tool
+
 ### Contents
 
- - **[Starting Quickishly](#quickstart)**
+ - **[Starting quickishly](#starting-quickishly)**
 
- - **[Modes, Triads, and Conversion](#motrico)** 
+ - **[Modes, triads, and conversion](#modes-triads-and-conversion)** 
 	 - [Modes](#modes)
 	 - [Triads](#triads)
 	 - [Conversion](#conversion)
 
- - **[What, Why, How](#what_why_how)**
+ - **[Saving skeleton seed](#saving-skeleton-seed)**
+
+ - **[What, why, how](#what_why_how)**
 	 - [What](#what)
 	 - [Why](#why)
 	 - [Whow](#how)
 
- - **[Further reading](#further)**
+ - **[Further reading](#further-reading)**
 
-<a id ="quickstart"></a>
-# Starting Quickishly
+## Starting quickishly
 
-#### You're in a hurry:
+### You're in a hurry:
 
 1. Press the largest button you can see.
 
@@ -25,7 +28,7 @@
 
 3. Use the skeleton as you see fit on your instrument of choice.
 
-#### So you pressed the big button...
+### So you pressed the big button...
 
 A <mark>reprobate</mark> skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the *Options* button).
 
@@ -41,18 +44,17 @@ Generally, the chef recommends the Reprobate or Flagellant.
 
 Alternatively, you can tick the *Randomise nature* checkbox below the button you pressed at the beginning (the biggest one) to get a different nature each time you press the big button from the beginning.
 
-A button most likely reading *Muted pluck*, directly to the right of the nature selection menu, is where you can choose a different sound for your skeleton to be squeezed through. You can also modify the octave of the sound.
+A button most likely reading *Muted pluck*, directly to the right of the nature selection menu, is where you can choose a different sound for your skeleton to be squeezed through. You can also transpose the octave of the sound relative to.
 
-<a id ="motrico"></a>
-# Modes, Triads, and Conversion
+## Modes, triads, and conversion
 
-#### Modes
+### Modes
 
 Below the notation you will most likely but not always see *Modes:* followed by some anachronistic numerals. Pressing these will display the possible "[modes](https://en.wikipedia.org/wiki/Mode_(music))" of the current skeleton. All elements of the UI now accommodate the new mode.
 
-#### Triads
+### Triads
 
-Next to general modes area you'll see the *Triads* button, the pressing of which opens the options available for the display of triads (you may have noticed that a selection of triad names were displayed upon the pressing of the big button, if not, press the big button again until some do, if you care).
+Next to the modes you'll see the *Triads* button, the pressing of which opens the options available for the display of triads (you may have noticed that a selection of triad names were displayed upon the pressing of the big button, if not, press the big button again until some do, if you care).
 
 The options for triads include:
 - *All* (major, minor, augmented, and diminished triads) or 
@@ -62,24 +64,31 @@ and:
 - *Open* (open position triads, i.e. constituent thirds can come from anywhere in the skeleton) or
 - *Closed* (close position triads, i.e. consituent thirds must be immediately adjacent)[^1]
 
+Changing any of the above immediately updates the list of triads.
+
 The little refresh button next to the triad options will reorder the available triads. In all cases the triads are ordered from left to right using some basic voice-leading rules.
 
 Notice then, if you will, that you can and should press on the triad names found below these buttons. 
 
-When a triad is selected:
-- Further voicings can be selected, if available.
+Doing so plays the chosen triad and selects it. Then:
+- Further voicings can be chosen, if available.
 - You can use the *Reorder from here* button to reorder the list of triads using the currently selected triad (+ voicing) as a point of departure for the voice-leading rules.
 
-#### Conversion
+### Conversion
 
-The remaining button in this row is *Convert*, which allows you to see how the current skeleton would be interpreted either by the rules that define other natures or by the same nature but with a different <mark>grouping</mark> value. All elements of the UI now accommodate the skeleton you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
+The remaining button in this row is *Convert*, which allows you to see how the current skeleton would be interpreted either by the rules that define other natures or by the same nature with a different <mark>grouping</mark> value. All elements of the UI now accommodate the nature you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
 
+## Saving skeleton seed
+
+The *Open* and *Copy* buttons found directly below the *Unearth* button allow you to manually save and recall skeleton seeds:
+- Press *Copy* to copy the skeleton's unique seed to your clipboard.
+- Press *Open* to display a text field where you can paste a skeleton's seed. Press the button again to load the seed.
+You can also bookmark the page when you find a skeleton you like; the seed is contained in the URL so it will be recalled with the saved address.
 
 <a id="what_why_how"></a>
-# What, Why, How
+## What, Why, How
 
-<a id="what"></a>
-## What
+### What
 
 The original kernel that would eventually lead to the construction of this tool appeared very early in my career as a guitarist while essentially noodling and, I believe in retrospect, unconsciously trying to satisfy a desire to create or experience patterns that weren't those I knew I was expected to learn.
 
@@ -92,14 +101,11 @@ Indeed, most string instruments, fretted or not, are generously approachable eno
 <!-- Natures other than the retrobate and flagellant were gradually added purely out of a desire to do more than necessary — to refine by adding rather than taking away — so they're only available for posterity and for any accidentally worthy results they may produce. The retrobate and flagellant are ultimately the purest, or most honest, expression of the original concept. Frankly, they also provide the most interesting outcomes, in my opinion, with subsequent supposed expansions of the idea tending only to nurse neurotic maximalist proclivities.
 Even the triad-finding functions almost seem a step too far into the land of too much, but I feel they're more of an accessory to the beast rather than an extra unwieldy appendage — a tool for the user and not a core part of the idea itself — so I decided they could stay. I had considered developing the voice-led triad list idea further with options for finding and moving through chunks of harmony drawing inspiration from organum triplum and organum quadruplum, but this felt too much like trying to algorithmically arrive at creativity; a slippery slope to say the least. -->
 
-<a id="why"></a>
-## Why
+### Why
 
-<a id="how"></a>
-## How
+### How
 
-<a id="further"></a>
-# Further reading
+## Further reading
 
 The readme for the [initial program](https://github.com/dunchuntey/CS50P-Final-Project/blob/main/README.md#user-content-fnref-3-f09e9cc4b0958db43365e7ef27170c2a), which was limited both by my ability and the constraints of the CS50P final project.
 
