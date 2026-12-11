@@ -99,7 +99,12 @@ permalink: /skeletons/
   }
   #skeletons-app .sk-bar { margin: 0.5rem 0; gap: 0.4rem 0.8rem; }
   #skeletons-app #sk-triad-text { display: none !important; }
-
+  /* A thin line above the triad buttons, like the separators between the buttons above. */
+  #skeletons-app #sk-triad-list:has(button) {
+    border-top: 1px solid #AAF0BE;
+    padding-top: 0.5rem;
+    margin-top: 0.3rem;
+  }
   /* The Display menu floats over the page, so it never moves the buttons. */
   #skeletons-app .sk-display { position: relative; }
   #skeletons-app .sk-display summary,
