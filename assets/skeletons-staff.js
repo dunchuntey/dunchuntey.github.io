@@ -40,7 +40,7 @@
   var plan = null;     // the voicing to use for each triad, once the list is ordered
   var audio = null;
   var host, status, watcher, playChordButton;
-  var tabText = "";    // the tab as the program printed it
+  var tabText = "";    // the tab as the program printed it.
 
   function load() {
     var saved = {};
