@@ -328,20 +328,25 @@ def _drop_label(pitches):
     return None
 
 
+def _seventh_class(pitches):
+    """"closed": all four notes within one octave (the basic stack and its
+    inversions). "drop": a closed stack with voices dropped an octave. "open":
+    any other spread."""
+    if max(pitches) - min(pitches) <= 11:
+        return "closed"
+    return "drop" if _drop_label(pitches) else "open"
+
+
 def _find_sevenths(col, params):
     """The playable seventh chords, as {(root, quality): [four-note voicings]}.
     Four notes on four different strings that spell the chord, within the stretch.
-    adjacent: the four strings next to each other (closed). drop: only voicings
-    that are a closed stack with voices dropped an octave."""
-    adjacent = bool(params.get("adjacent"))
-    drop = bool(params.get("drop"))
+    params["classes"] says which kinds of voicing to keep: "closed", "open", "drop"."""
+    classes = set(params.get("classes") or ("closed", "open", "drop"))
     plain = bool(params.get("plain"))
     found = {}
     for quad in combinations(range(len(col)), 4):
         strings = {col.data[i][0] for i in quad}
         if len(strings) < 4:
-            continue
-        if adjacent and max(strings) - min(strings) > 3:
             continue
         pcs = {col.pcs[i] for i in quad}
         if len(pcs) < 4:
@@ -352,7 +357,7 @@ def _find_sevenths(col, params):
         chord = _seventh_of(pcs)
         if not chord or (plain and chord[1] not in SIMPLE_SEVENTHS):
             continue
-        if drop and not _drop_label([inv.pitch_of(col, i) for i in quad]):
+        if _seventh_class([inv.pitch_of(col, i) for i in quad]) not in classes:
             continue
         found.setdefault(chord, []).append(quad)
     return found
@@ -364,17 +369,55 @@ def _is_plain(col, root, trios):
     return shape in ({0, 4, 7}, {0, 3, 7})
 
 
+INVERSIONS = ["root position", "1st inversion", "2nd inversion", "3rd inversion"]
+
+
+def _inversion(col, root, notes):
+    """0 for root position, 1 for 1st inversion ...: which chord tone is lowest."""
+    tones = sorted({(col.pcs[i] - root) % 12 for i in notes})
+    bass = min(notes, key=lambda i: inv.pitch_of(col, i))
+    return tones.index((col.pcs[bass] - root) % 12)
+
+
+def _arranged(col, found):
+    """Each chord's voicings in order: root position first, then 1st inversion ...,
+    and within one inversion from the lowest to the highest."""
+    return {
+        (root, quality): sorted(
+            voicings,
+            key=lambda notes: (
+                _inversion(col, root, notes),
+                min(inv.pitch_of(col, i) for i in notes),
+            ),
+        )
+        for (root, quality), voicings in found.items()
+    }
+
+
 def _find(col, params):
-    """The playable triads. With "plain" in the request: major and minor only."""
+    """The playable chords (triads, or seventh chords with family "sevenths"), with
+    their voicings arranged by inversion. With "plain": the simple chords only."""
     if params.get("family") == "sevenths":
-        return _find_sevenths(col, params)
-    found = inv.find_triads(col, bool(params.get("adjacent")))
+        return _arranged(col, _find_sevenths(col, params))
+    # Triads: "closed" is three neighbouring strings only, "open" is the other
+    # triads only, "both" is all of them.
+    reach = params.get("reach", "both")
+    found = inv.find_triads(col, reach == "closed")
+    if reach == "open":
+        found = {
+            key: [
+                trio for trio in trios
+                if max(col.data[i][0] for i in trio) - min(col.data[i][0] for i in trio) > 2
+            ]
+            for key, trios in found.items()
+        }
+        found = {key: trios for key, trios in found.items() if trios}
     if params.get("plain"):
         found = {
             key: trios for key, trios in found.items()
             if _is_plain(col, key[0], trios)
         }
-    return found
+    return _arranged(col, found)
 
 
 def triads(request):
@@ -444,18 +487,24 @@ def voicings(request):
 
 
 def voicing_labels(request):
-    """For seventh chords: the name of each voicing ("drop 2" ...), in the order
-    `voicings` lists them (JSON: {chord name: [label or ""]})."""
+    """The name of each voicing, in the order `voicings` lists them: its inversion
+    ("root position", "1st inversion" ...), and for a drop voicing of a seventh
+    chord its drop first ("drop 2 · 1st inversion"). JSON: {chord name: [label]}."""
     params = json.loads(request)
     _, col = _collections(params["state"], int(params.get("mode", 1)))
     found = _find(col, params)
     names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
-    return json.dumps({
-        f"{names[root]} {quality}": [
-            _drop_label([inv.pitch_of(col, i) for i in quad]) or "" for quad in quads
-        ]
-        for (root, quality), quads in found.items()
-    })
+    labels = {}
+    for (root, quality), voicings in found.items():
+        row = []
+        for notes in voicings:
+            label = INVERSIONS[min(_inversion(col, root, notes), len(INVERSIONS) - 1)]
+            pitches = [inv.pitch_of(col, i) for i in notes]
+            if len(notes) == 4 and _seventh_class(pitches) == "drop":
+                label = _drop_label(pitches) + " \u00b7 " + label
+            row.append(label)
+        labels[f"{names[root]} {quality}"] = row
+    return json.dumps(labels)
 
 
 def compare_list(request):

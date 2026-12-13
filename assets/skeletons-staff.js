@@ -12,9 +12,9 @@
     // the note hold its level and fade only at the end. filter (optional) is a low-pass
     // in Hz, and level scales the loudness.
     muted: { label: "Muted pluck", damping: 0.494, length: 1.2, level: 0.7 },
-    tone: { label: "Plain tone", shape: "triangle", partials: [[1, 1]], attack: 0.02, length: 1.6 },
     // A muted plucked string: damping is how fast the string loses its tone (lower is
     // shorter), length is how long the note is rendered, level is its loudness.
+    tone: { label: "Plain tone", shape: "triangle", partials: [[1, 1]], attack: 0.02, length: 1.6 },
     marimba: {
       label: "Marimba", shape: "sine", attack: 0.003, length: 1.1, level: 1.6,
       partials: [[1, 1, 1], [4, 0.5, 0.25], [9.9, 0.12, 0.1]],
@@ -886,10 +886,8 @@
     var request = Object.assign({}, event.detail.params);   // what the chord list was asked for
     var all = JSON.parse(page.api.voicings(JSON.stringify(request)));
     var found = all[event.detail.name] || [];
-    // Seventh chords: the name of each voicing ("drop 2" ...), where it has one.
-    var labels = request.family === "sevenths"
-      ? (JSON.parse(page.api.voicing_labels(JSON.stringify(request)))[event.detail.name] || [])
-      : [];
+    // The name of each voicing: its inversion ("root position", "1st inversion" ...).
+    var labels = JSON.parse(page.api.voicing_labels(JSON.stringify(request)))[event.detail.name] || [];
     var list = $("sk-triad-list");
     var old = $("sk-voicings");
     if (old) {
@@ -926,7 +924,7 @@
     }
 
     found.forEach(function (voicing, n) {
-      var item = button(labels[n] ? (n + 1) + ": " + labels[n] : String(n + 1), function () { choose(n); });
+      var item = button(labels[n] || String(n + 1), function () { choose(n); });
       numbers.push(item);
       row.appendChild(item);
     });

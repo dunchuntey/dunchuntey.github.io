@@ -100,11 +100,14 @@ permalink: /skeletons/
   #skeletons-app .sk-bar { margin: 0.5rem 0; gap: 0.4rem 0.8rem; }
   #skeletons-app #sk-triad-text { display: none !important; }
   /* A thin line above the triad buttons, like the separators between the buttons above. */
-  #skeletons-app #sk-triad-list:has(button) {
+  #skeletons-app .sk-chords:has(#sk-triad-list button) {
     border-top: 1px solid #AAF0BE;
     padding-top: 0.5rem;
     margin-top: 0.3rem;
   }
+  #skeletons-app .sk-chords { display: flex; align-items: flex-start; gap: 0.5rem; }
+  #skeletons-app .sk-chords #sk-triad-list { flex: 1; }
+  #skeletons-app #sk-chord-step { font-size: 0.8rem; padding: 0.1rem 0.5rem; line-height: 1.2; }
   /* The Display menu floats over the page, so it never moves the buttons. */
   #skeletons-app .sk-display { position: relative; }
   #skeletons-app .sk-display summary,
@@ -390,7 +393,10 @@ permalink: /skeletons/
           </details>
           </span>
         </div>
-        <div id="sk-triad-list"></div>
+        <div class="sk-chords">
+          <button id="sk-chord-step" type="button" aria-label="Play the next chord" title="Play the next chord" hidden>&#x25B6;&#xFE0E;</button>
+          <div id="sk-triad-list"></div>
+        </div>
         <div id="sk-open"></div>
       </div>
       <pre id="sk-triad-text"></pre>

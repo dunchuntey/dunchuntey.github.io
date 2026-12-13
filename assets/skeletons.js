@@ -212,9 +212,12 @@
   function buildControls() {
     fill($("sk-grouping"), [["", "random"], ["1", "1"], ["2", "2"], ["3", "3"]]);
     fill($("sk-shflat"), [["#", "sharps"], ["b", "flats"]]);
-    fill($("sk-triad-reach"), [["adjacent", "Closed"], ["anywhere", "Open"]]);
+    fill($("sk-triad-reach"), [["closed", "Closed"], ["open", "Open"], ["both", "Both"]]);
     fill($("sk-triad-kinds"), [["all", "All"], ["plain", "Simple"]]);
-    fill($("sk-seventh-voicing"), [["closed", "Closed"], ["open", "Open"], ["drop", "Drop"]]);
+    fill($("sk-seventh-voicing"), [
+      ["closed", "Closed"], ["open", "Open"], ["drop", "Drop"], ["all", "All"],
+      ["closed+open", "Closed + Open"], ["closed+drop", "Closed + Drop"], ["open+drop", "Open + Drop"],
+    ]);
     fill($("sk-seventh-kinds"), [["all", "All"], ["plain", "Simple"]]);
     fillStartNotes();
     $("sk-shflat").addEventListener("change", fillStartNotes);
@@ -309,6 +312,7 @@
     $("sk-sevenths-refresh").hidden = !result.triads;
     $("sk-compare").hidden = !result.compare;
     $("sk-compare").open = false;
+    $("sk-chord-step").hidden = true;
     clear($("sk-triad-list"));
     $("sk-triad-text").textContent = "";
     $("sk-extra").textContent = "";
@@ -349,27 +353,23 @@
   // voicing plan. With autoChoose: when the chosen view has no playable chord
   // but another one has, the first such one is chosen.
   var CHORD_VIEWS = {
-    triads: { select: "sk-triad-reach", values: ["adjacent", "anywhere"], menu: "sk-triads-menu" },
-    sevenths: { select: "sk-seventh-voicing", values: ["closed", "open", "drop"], menu: "sk-sevenths-menu" },
+    triads: { select: "sk-triad-reach", values: ["closed", "open", "both"], menu: "sk-triads-menu" },
+    sevenths: {
+      select: "sk-seventh-voicing",
+      values: ["closed", "open", "drop", "all", "closed+open", "closed+drop", "open+drop"],
+      menu: "sk-sevenths-menu",
+    },
   };
 
   // What to ask the Python for: the skeleton, and the choices in the chord menu.
   function chordParams(fam) {
-    var params = {
-      state: current.state,
-      mode: current.mode,
-      family: fam,
-      adjacent: false,
-      drop: false,
-      plain: false,
-    };
+    var params = { state: current.state, mode: current.mode, family: fam, plain: false };
     if (fam === "sevenths") {
       var voicing = $("sk-seventh-voicing").value;
-      params.adjacent = voicing === "closed";
-      params.drop = voicing === "drop";
+      params.classes = voicing === "all" ? ["closed", "open", "drop"] : voicing.split("+");
       params.plain = $("sk-seventh-kinds").value === "plain";
     } else {
-      params.adjacent = $("sk-triad-reach").value === "adjacent";
+      params.reach = $("sk-triad-reach").value;
       params.plain = $("sk-triad-kinds").value === "plain";
     }
     return params;
@@ -407,6 +407,7 @@
     var list = $("sk-triad-list");
     clear(list);
     $("sk-triad-text").textContent = "";
+    $("sk-chord-step").hidden = chords.length === 0;
     if (chords.length === 0) {
       list.appendChild(make("p", params.family === "sevenths"
         ? "No playable seventh chord in this skeleton with those choices."
@@ -458,6 +459,15 @@
       });
       $("sk-triads-refresh").addEventListener("click", function () { runChords("triads"); });
       $("sk-sevenths-refresh").addEventListener("click", function () { runChords("sevenths", true); });
+      // The play button before the first chord: each press goes on to the next chord.
+      $("sk-chord-step").addEventListener("click", function () {
+        var chords = Array.prototype.slice.call($("sk-triad-list").querySelectorAll("button"));
+        if (!chords.length) {
+          return;
+        }
+        var at = chords.findIndex(function (chord) { return chord.classList.contains("sk-on"); });
+        chords[(at + 1) % chords.length].click();
+      });
       ["sk-triad-reach", "sk-triad-kinds"].forEach(function (id) {
         $(id).addEventListener("change", function () { runChords("triads"); });
       });
