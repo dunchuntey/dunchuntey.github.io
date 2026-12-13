@@ -314,7 +314,7 @@
     $("sk-extra").textContent = "";
     $("sk-extra").hidden = true;
     if (result.triads) {
-      runChords("triads", true);   // the triads show at once, for every skeleton and mode
+      runChords(family, true);   // the chords last chosen (triads or 7ths) show at once, for every skeleton and mode
     }
   }
 
@@ -444,8 +444,18 @@
       // The Triads button only opens its menu. The triads are listed at once for
       // every skeleton; they are redone when a choice in the menu changes, or
       // when the refresh button next to it is pressed (a new order).
-      floatMenu($("sk-triads-menu"), function () {});
-      floatMenu($("sk-sevenths-menu"), function () {});
+      // Pressing the button of the chords not on show also shows them; pressing the
+      // button of the chords already on show only opens its menu.
+      floatMenu($("sk-triads-menu"), function () {
+        if (family !== "triads") {
+          runChords("triads", true);
+        }
+      });
+      floatMenu($("sk-sevenths-menu"), function () {
+        if (family !== "sevenths") {
+          runChords("sevenths", true);
+        }
+      });
       $("sk-triads-refresh").addEventListener("click", function () { runChords("triads"); });
       $("sk-sevenths-refresh").addEventListener("click", function () { runChords("sevenths", true); });
       ["sk-triad-reach", "sk-triad-kinds"].forEach(function (id) {
