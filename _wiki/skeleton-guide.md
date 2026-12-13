@@ -92,15 +92,9 @@ You can also bookmark the page when you find a skeleton you like; the seed is co
 
 Skeletons are primarily intended as tools to aid both creative and technical practice. Their strict frameworks are often "geographically" unfamiliar whilst remaining logically approachable, and if approached in good faith they can provide an effective means of undermining phsyical and mental muscle memory and instigating the exploration of new creative paths.
 
-The "reprobate" skeleton is the purest expression of the idea I had for such a tool; an organised collection of pitches (or [set](https://en.wikipedia.org/wiki/Set_(music))) covering a fixed area of the guitar fretboard that would use a specific set of rules to govern its construction and therefore avoid overly resembling existing scales, or resembling scales at all.
+The "reprobate" skeleton is the purest expression of the idea I had for such a tool; an organised collection of pitches (or a "[set](https://en.wikipedia.org/wiki/Set_(music))") covering a fixed area of the guitar fretboard that would use a specific set of rules to govern its construction and therefore avoid overly resembling existing scales, or resembling scales at all.
 
-The aforementioned rules allow
-
-The original kernel that would eventually lead to the construction of this tool appeared very early in my career as a guitarist while essentially noodling and, I believe in retrospect, unconsciously trying to satisfy a desire to create or experience patterns that weren't those I knew I was expected to learn.
-
-Indeed, most string instruments, fretted or not, are generously approachable enough to provide us with the ability to move physical patterns around the fingerboard for quick access to scales, chords, and other sounds that, on a more discriminating instrument, would only be available on acquisition of both further knowledge and technical ability. On, e.g., the guitar, learn the/a pattern for an A minor pentatonic over one octave starting on your low E string and you can start that pattern anywhere else on that string to play the same scale in all other keys. Move it onto the A string and you get the same instant gratification. But start that same pattern on the D string, even starting on the A there, and something strange happens, suddenly it doesn't sound right and you have to start thinking again.
-
-
+The aforementioned rules allow for uniquely restricted tonalities and therefore a uniquely flexible approach.
 
 <!-- original skeleton reprobate_2_5_s_0.4.5.7-->
 
