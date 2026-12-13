@@ -840,19 +840,14 @@
 
   // When the triad list first appears it is already a voice-led chain from its
   // first triad. Work out which voicing each triad has in that chain.
-  function defaultPlan(adjacent) {
+  function defaultPlan(asked) {
     var page = window.skeletons;
     var first = $("sk-triad-list").firstChild;
     plan = null;
     if (!first || !page || !page.current) {
       return;
     }
-    var request = {
-      state: page.current.state,
-      mode: page.current.mode,
-      adjacent: adjacent,
-      plain: page.plain,
-    };
+    var request = Object.assign({}, asked);   // what the chord list was asked for
     var found = JSON.parse(page.api.voicings(JSON.stringify(request)))[first.textContent];
     if (!found) {
       return;
@@ -875,10 +870,10 @@
   }
   // The Convert menu lists the natures that can make this skeleton.
   floatMenu($("sk-compare"), showOptions);
-  window.addEventListener("sk-triads-start", function () {
+  window.addEventListener("sk-triads-start", function (event) {
     plan = null;
     clear($("sk-open"));
-    setTimeout(function () { defaultPlan($("sk-triad-reach").value === "adjacent"); }, 0);
+    setTimeout(function () { defaultPlan(event.detail); }, 0);
     dropVoicings();
   });
 
@@ -888,14 +883,13 @@
     if (!data || !page || !page.current) {
       return;
     }
-    var request = {
-      state: page.current.state,
-      mode: page.current.mode,
-      adjacent: event.detail.adjacent,
-      plain: page.plain,
-    };
+    var request = Object.assign({}, event.detail.params);   // what the chord list was asked for
     var all = JSON.parse(page.api.voicings(JSON.stringify(request)));
     var found = all[event.detail.name] || [];
+    // Seventh chords: the name of each voicing ("drop 2" ...), where it has one.
+    var labels = request.family === "sevenths"
+      ? (JSON.parse(page.api.voicing_labels(JSON.stringify(request)))[event.detail.name] || [])
+      : [];
     var list = $("sk-triad-list");
     var old = $("sk-voicings");
     if (old) {
@@ -908,14 +902,9 @@
     // voicings that chain was built with, until "Reorder from here" replaces it.
     var head = list.children.length ? list.children[0].textContent : "";
     if (!plan && all[head]) {
-      var chain = JSON.parse(page.api.triad_order(JSON.stringify({
-        state: request.state,
-        mode: request.mode,
-        adjacent: request.adjacent,
-        plain: request.plain,
-        name: head,
-        voicing: all[head][0],
-      })));
+      var chain = JSON.parse(page.api.triad_order(JSON.stringify(
+        Object.assign({}, request, { name: head, voicing: all[head][0] })
+      )));
       plan = {};
       chain.forEach(function (item) {
         plan[item.name] = item.voicing;
@@ -937,7 +926,7 @@
     }
 
     found.forEach(function (voicing, n) {
-      var item = button(String(n + 1), function () { choose(n); });
+      var item = button(labels[n] ? (n + 1) + ": " + labels[n] : String(n + 1), function () { choose(n); });
       numbers.push(item);
       row.appendChild(item);
     });

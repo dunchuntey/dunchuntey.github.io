@@ -193,7 +193,10 @@ permalink: /skeletons/
   #skeletons-app label.sk-check input { cursor: pointer; }
   #skeletons-app button:disabled { opacity: 0.45; cursor: default; }
   #skeletons-app button.sk-idle { opacity: 0.45; }
-  #skeletons-app #sk-triads-refresh { font-size: 0.85rem; padding: 0.15rem 0.45rem; line-height: 1.2; }
+  #skeletons-app #sk-triads-refresh,
+  #skeletons-app #sk-sevenths-refresh { font-size: 0.85rem; padding: 0.15rem 0.45rem; line-height: 1.2; }
+  /* The chord menu whose chords are on show (Triads or 7ths) glows like a chosen button. */
+  #skeletons-app .sk-display.sk-active summary { box-shadow: inset 0 0 8px 5px #f0beaa; }
   /* The Sound button: every sound's name stacked, only the current one shown,
      so the button is as wide as the longest name and never resizes. */
   #skeletons-app .sk-sizer { display: inline-grid; justify-items: center; }
@@ -369,6 +372,16 @@ permalink: /skeletons/
               </div>
             </details>
             <button id="sk-triads-refresh" type="button" aria-label="Reorder triads" title="Reorder triads">&#x21BB;</button>
+          </span>
+          <span class="sk-group">
+            <details id="sk-sevenths-menu" class="sk-display" hidden>
+              <summary>7ths</summary>
+              <div class="sk-pop sk-up">
+                <select id="sk-seventh-voicing" aria-label="Seventh chord voicings"></select>
+                <select id="sk-seventh-kinds" aria-label="Seventh chord types"></select>
+              </div>
+            </details>
+            <button id="sk-sevenths-refresh" type="button" aria-label="Show seventh chords" title="Show seventh chords (a new order)">&#x21BB;</button>
           </span>
           <span class="sk-group">
           <details id="sk-compare" class="sk-display" hidden>

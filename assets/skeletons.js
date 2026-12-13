@@ -16,12 +16,14 @@
   var kinds = [];
   var current = null; // {state, mode} of the skeleton on show
   var keepNature = false; // true while a change of nature runs Generate
+  var family = "triads"; // the chords on show: "triads" or "sevenths"
 
   window.skeletons = {
     get api() { return api; },
     get current() { return current; },
-    get plain() { return $("sk-triad-kinds").value === "plain"; },
-    runTriads: function () { runTriads(); },
+    // What the chord list on show was asked for: state, mode and the menu choices.
+    chordParams: function () { return chordParams(family); },
+    runTriads: function () { runChords(family); },
     show: function (result) { render(result); },
   };
 
@@ -212,6 +214,8 @@
     fill($("sk-shflat"), [["#", "sharps"], ["b", "flats"]]);
     fill($("sk-triad-reach"), [["adjacent", "Closed"], ["anywhere", "Open"]]);
     fill($("sk-triad-kinds"), [["all", "All"], ["plain", "Simple"]]);
+    fill($("sk-seventh-voicing"), [["closed", "Closed"], ["open", "Open"], ["drop", "Drop"]]);
+    fill($("sk-seventh-kinds"), [["all", "All"], ["plain", "Simple"]]);
     fillStartNotes();
     $("sk-shflat").addEventListener("change", fillStartNotes);
     $("sk-grouping").addEventListener("change", fillLengths);
@@ -300,6 +304,9 @@
     $("sk-triads-menu").hidden = !result.triads;
     $("sk-triads-menu").open = false;
     $("sk-triads-refresh").hidden = !result.triads;
+    $("sk-sevenths-menu").hidden = !result.triads;
+    $("sk-sevenths-menu").open = false;
+    $("sk-sevenths-refresh").hidden = !result.triads;
     $("sk-compare").hidden = !result.compare;
     $("sk-compare").open = false;
     clear($("sk-triad-list"));
@@ -307,7 +314,7 @@
     $("sk-extra").textContent = "";
     $("sk-extra").hidden = true;
     if (result.triads) {
-      runTriads(true);   // the triads show at once, for every skeleton and mode
+      runChords("triads", true);   // the triads show at once, for every skeleton and mode
     }
   }
 
@@ -337,52 +344,82 @@
   }
 
   
-  // Show the triads with the choices made in the Triads menu. The staff script
-  // hears "sk-triads-start" first, so it can reset its voicing plan.
-  // With autoChoose (pressing the Triads button): when the chosen view has no
-  // playable triad but the other one has, the other one is chosen.
-  function fetchTriads(adjacent) {
-    return call("triads", {
+  // The chord list: triads or seventh chords, with the choices made in that
+  // menu. The staff script hears "sk-triads-start" first, so it can reset its
+  // voicing plan. With autoChoose: when the chosen view has no playable chord
+  // but another one has, the first such one is chosen.
+  var CHORD_VIEWS = {
+    triads: { select: "sk-triad-reach", values: ["adjacent", "anywhere"], menu: "sk-triads-menu" },
+    sevenths: { select: "sk-seventh-voicing", values: ["closed", "open", "drop"], menu: "sk-sevenths-menu" },
+  };
+
+  // What to ask the Python for: the skeleton, and the choices in the chord menu.
+  function chordParams(fam) {
+    var params = {
       state: current.state,
       mode: current.mode,
-      adjacent: adjacent,
-      plain: window.skeletons.plain,
-    });
+      family: fam,
+      adjacent: false,
+      drop: false,
+      plain: false,
+    };
+    if (fam === "sevenths") {
+      var voicing = $("sk-seventh-voicing").value;
+      params.adjacent = voicing === "closed";
+      params.drop = voicing === "drop";
+      params.plain = $("sk-seventh-kinds").value === "plain";
+    } else {
+      params.adjacent = $("sk-triad-reach").value === "adjacent";
+      params.plain = $("sk-triad-kinds").value === "plain";
+    }
+    return params;
   }
 
-  function runTriads(autoChoose) {
-    var reach = $("sk-triad-reach");
-    var adjacent = reach.value === "adjacent";
-    var triads = fetchTriads(adjacent);
-    if (autoChoose && triads.length === 0) {
-      var other = fetchTriads(!adjacent);
-      if (other.length) {
-        adjacent = !adjacent;
-        triads = other;
-        reach.value = adjacent ? "adjacent" : "anywhere";
+  function runChords(fam, autoChoose) {
+    var view = CHORD_VIEWS[fam];
+    var chords = call("triads", chordParams(fam));
+    if (autoChoose && chords.length === 0) {
+      var choice = $(view.select);
+      var chosen = choice.value;
+      for (var k = 0; k < view.values.length && chords.length === 0; k++) {
+        if (view.values[k] === chosen) {
+          continue;
+        }
+        choice.value = view.values[k];
+        chords = call("triads", chordParams(fam));
+        if (chords.length === 0) {
+          choice.value = chosen;
+        }
       }
     }
-    window.dispatchEvent(new Event("sk-triads-start"));
-    showTriads(adjacent, triads);
+    family = fam;
+    Object.keys(CHORD_VIEWS).forEach(function (name) {
+      $(CHORD_VIEWS[name].menu).classList.toggle("sk-active", name === fam);
+    });
+    var params = chordParams(fam);
+    window.dispatchEvent(new CustomEvent("sk-triads-start", { detail: params }));
+    showChords(params, chords);
   }
 
-  function showTriads(adjacent, triads) {
+  function showChords(params, chords) {
     $("sk-extra").textContent = "";
     $("sk-extra").hidden = true;
     var list = $("sk-triad-list");
     clear(list);
     $("sk-triad-text").textContent = "";
-    if (triads.length === 0) {
-      list.appendChild(make("p", "No playable triad in this skeleton with that display."));
+    if (chords.length === 0) {
+      list.appendChild(make("p", params.family === "sevenths"
+        ? "No playable seventh chord in this skeleton with those choices."
+        : "No playable triad in this skeleton with that display."));
       return;
     }
-    triads.forEach(function (triad) {
-      var button = make("button", triad.name);
+    chords.forEach(function (chord) {
+      var button = make("button", chord.name);
       button.type = "button";
       button.addEventListener("click", function () {
-        $("sk-triad-text").textContent = triad.text;
+        $("sk-triad-text").textContent = chord.text;
         window.dispatchEvent(new CustomEvent("sk-triad", {
-          detail: { name: triad.name, adjacent: adjacent },
+          detail: { name: chord.name, params: params },
         }));
       });
       list.appendChild(button);
@@ -408,9 +445,14 @@
       // every skeleton; they are redone when a choice in the menu changes, or
       // when the refresh button next to it is pressed (a new order).
       floatMenu($("sk-triads-menu"), function () {});
-      $("sk-triads-refresh").addEventListener("click", function () { runTriads(); });
+      floatMenu($("sk-sevenths-menu"), function () {});
+      $("sk-triads-refresh").addEventListener("click", function () { runChords("triads"); });
+      $("sk-sevenths-refresh").addEventListener("click", function () { runChords("sevenths", true); });
       ["sk-triad-reach", "sk-triad-kinds"].forEach(function (id) {
-        $(id).addEventListener("change", function () { runTriads(); });
+        $(id).addEventListener("change", function () { runChords("triads"); });
+      });
+      ["sk-seventh-voicing", "sk-seventh-kinds"].forEach(function (id) {
+        $(id).addEventListener("change", function () { runChords("sevenths"); });
       });
       // The Options menu floats; it closes when you click elsewhere.
       document.addEventListener("click", function (event) {

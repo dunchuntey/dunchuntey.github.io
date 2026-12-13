@@ -23,10 +23,10 @@
 ### You're in a hurry:
 
 1. Press the largest button you can see.
+	
+	1.1 Press the *Play* button to hear the <mark>skeleton</mark>, if you feel like it.
 
-2. Press the *Play* button to hear the <mark>skeleton</mark> if you feel like it.
-
-3. Use the skeleton as you see fit on your instrument of choice.
+2. Use the skeleton as you see fit on your instrument of choice.
 
 ### So you pressed the big button...
 
@@ -89,6 +89,12 @@ You can also bookmark the page when you find a skeleton you like; the seed is co
 ## What, Why, How
 
 ### What
+
+Skeletons are primarily intended as tools to aid both creative and technical practice. Their strict frameworks are often "geographically" unfamiliar whilst remaining logically approachable, and if approached in good faith they can provide an effective means of undermining phsyical and mental muscle memory and instigating the exploration of new creative paths.
+
+The "reprobate" skeleton is the purest expression of the idea I had for such a tool; an organised collection of pitches (or [set](https://en.wikipedia.org/wiki/Set_(music))) covering a fixed area of the guitar fretboard that would use a specific set of rules to govern its construction and therefore avoid overly resembling existing scales, or resembling scales at all.
+
+The aforementioned rules allow
 
 The original kernel that would eventually lead to the construction of this tool appeared very early in my career as a guitarist while essentially noodling and, I believe in retrospect, unconsciously trying to satisfy a desire to create or experience patterns that weren't those I knew I was expected to learn.
 

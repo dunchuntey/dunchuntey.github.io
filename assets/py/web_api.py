@@ -12,6 +12,7 @@ import os
 import random
 import sys
 import types
+from itertools import combinations
 
 # The text blocks are laid out for this many characters per line.
 os.environ.setdefault("COLUMNS", "90")
@@ -281,6 +282,82 @@ def show(request):
     return json.dumps(_describe(params["state"], int(params.get("mode", 1))))
 
 
+# Seventh chords: the steps above the root -> quality. "Simple" keeps the first three.
+SEVENTHS = {
+    (4, 7, 11): "major 7",
+    (3, 7, 10): "minor 7",
+    (4, 7, 10): "dominant 7",
+    (3, 6, 10): "half-diminished 7",
+    (3, 6, 9): "diminished 7",
+    (3, 7, 11): "minor major 7",
+    (4, 8, 11): "augmented major 7",
+}
+SIMPLE_SEVENTHS = ("major 7", "minor 7", "dominant 7")
+SEVENTH_ORDER = list(SEVENTHS.values())
+
+
+def _seventh_of(pcs):
+    """(root, quality) if these four pitch classes form a seventh chord, else None.
+    A diminished seventh has no single root, so its lowest pitch class is used."""
+    for root in sorted(pcs):
+        steps = tuple(sorted((p - root) % 12 for p in pcs if p != root))
+        if steps in SEVENTHS:
+            return root, SEVENTHS[steps]
+    return None
+
+
+# The ways to drop voices, as numbers counted from the top of the chord in its
+# default (closed) stack, where all four voices lie within one octave.
+DROPS = [(2,), (3,), (4,), (2, 3), (2, 4), (3, 4), (2, 3, 4)]
+
+
+def _drop_label(pitches):
+    """"drop 2", "drop 2+4" ... if these four pitches are a closed stack with some
+    of its voices lowered by an octave, else None. Voice 1 is the top voice."""
+    ordered = sorted(pitches)
+    for size in (1, 2, 3):
+        for lowered in combinations(range(4), size):
+            lifted = [p + 12 if k in lowered else p for k, p in enumerate(ordered)]
+            if max(lifted) - min(lifted) > 11:
+                continue
+            top_down = sorted(lifted, reverse=True)
+            voices = tuple(sorted(top_down.index(lifted[k]) + 1 for k in lowered))
+            if 1 in voices:
+                continue
+            return "drop " + "+".join(str(v) for v in voices)
+    return None
+
+
+def _find_sevenths(col, params):
+    """The playable seventh chords, as {(root, quality): [four-note voicings]}.
+    Four notes on four different strings that spell the chord, within the stretch.
+    adjacent: the four strings next to each other (closed). drop: only voicings
+    that are a closed stack with voices dropped an octave."""
+    adjacent = bool(params.get("adjacent"))
+    drop = bool(params.get("drop"))
+    plain = bool(params.get("plain"))
+    found = {}
+    for quad in combinations(range(len(col)), 4):
+        strings = {col.data[i][0] for i in quad}
+        if len(strings) < 4:
+            continue
+        if adjacent and max(strings) - min(strings) > 3:
+            continue
+        pcs = {col.pcs[i] for i in quad}
+        if len(pcs) < 4:
+            continue
+        fretted = [col.data[i][1] for i in quad if col.data[i][1] > 0]
+        if fretted and max(fretted) - min(fretted) > sk.STRETCH:
+            continue
+        chord = _seventh_of(pcs)
+        if not chord or (plain and chord[1] not in SIMPLE_SEVENTHS):
+            continue
+        if drop and not _drop_label([inv.pitch_of(col, i) for i in quad]):
+            continue
+        found.setdefault(chord, []).append(quad)
+    return found
+
+
 def _is_plain(col, root, trios):
     """True for a major or a minor triad, judged by its notes (not by its name)."""
     shape = {(inv.pitch_of(col, i) - root) % 12 for i in next(iter(trios))}
@@ -289,6 +366,8 @@ def _is_plain(col, root, trios):
 
 def _find(col, params):
     """The playable triads. With "plain" in the request: major and minor only."""
+    if params.get("family") == "sevenths":
+        return _find_sevenths(col, params)
     found = inv.find_triads(col, bool(params.get("adjacent")))
     if params.get("plain"):
         found = {
@@ -310,7 +389,8 @@ def triads(request):
     return json.dumps([
         {
             "name": f"{names[root]} {quality}",
-            "text": inv.triad_text(col, found[(root, quality)], root, quality, names),
+            "text": "" if params.get("family") == "sevenths"
+            else inv.triad_text(col, found[(root, quality)], root, quality, names),
         }
         for root, quality in ordered
     ])
@@ -360,6 +440,21 @@ def voicings(request):
             sorted(trio, key=lambda i: inv.pitch_of(col, i)) for trio in trios
         ]
         for (root, quality), trios in found.items()
+    })
+
+
+def voicing_labels(request):
+    """For seventh chords: the name of each voicing ("drop 2" ...), in the order
+    `voicings` lists them (JSON: {chord name: [label or ""]})."""
+    params = json.loads(request)
+    _, col = _collections(params["state"], int(params.get("mode", 1)))
+    found = _find(col, params)
+    names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
+    return json.dumps({
+        f"{names[root]} {quality}": [
+            _drop_label([inv.pitch_of(col, i) for i in quad]) or "" for quad in quads
+        ]
+        for (root, quality), quads in found.items()
     })
 
 
@@ -513,7 +608,8 @@ def _default_order(col, found, names):
     if not found:
         return []
     voicings, roots = _voicings_by_name(found, names)
-    first = random.choice(sorted(found, key=lambda t: (t[0], inv.QUALITY_ORDER.index(t[1]))))
+    ranks = inv.QUALITY_ORDER + SEVENTH_ORDER
+    first = random.choice(sorted(found, key=lambda t: (t[0], ranks.index(t[1]))))
     start = f"{names[first[0]]} {first[1]}"
     return _chain(col, voicings, roots, start, 0)
 
