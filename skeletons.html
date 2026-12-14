@@ -98,6 +98,8 @@ permalink: /skeletons/
     gap: 0.3rem 0.4rem;
   }
   #skeletons-app .sk-bar { margin: 0.5rem 0; gap: 0.4rem 0.8rem; }
+  /* Triads and 7ths sit in one group, so they stay on the same line together. */
+  #skeletons-app .sk-group:has(> .sk-group) { column-gap: 0.8rem; }
   #skeletons-app #sk-triad-text { display: none !important; }
   /* A thin line above the triad buttons, like the separators between the buttons above. */
   #skeletons-app .sk-chords:has(#sk-triad-list button) {
@@ -367,6 +369,7 @@ permalink: /skeletons/
         <div class="sk-bar">
           <span id="sk-modes" class="sk-group" hidden></span>
           <span class="sk-group">
+          <span class="sk-group">
             <details id="sk-triads-menu" class="sk-display" hidden>
               <summary>Triads</summary>
               <div class="sk-pop sk-up">
@@ -385,6 +388,7 @@ permalink: /skeletons/
               </div>
             </details>
             <button id="sk-sevenths-refresh" type="button" aria-label="Show seventh chords" title="Show seventh chords (a new order)">&#x21BB;</button>
+          </span>
           </span>
           <span class="sk-group">
           <details id="sk-compare" class="sk-display" hidden>

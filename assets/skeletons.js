@@ -445,17 +445,17 @@
       // The Triads button only opens its menu. The triads are listed at once for
       // every skeleton; they are redone when a choice in the menu changes, or
       // when the refresh button next to it is pressed (a new order).
-      // Pressing the button of the chords not on show also shows them; pressing the
-      // button of the chords already on show only opens its menu.
-      floatMenu($("sk-triads-menu"), function () {
-        if (family !== "triads") {
-          runChords("triads", true);
-        }
-      });
-      floatMenu($("sk-sevenths-menu"), function () {
-        if (family !== "sevenths") {
-          runChords("sevenths", true);
-        }
+      // The first press of a chord button shows those chords (in the display its menu
+      // is set to, or the first one that has chords); the next press opens the menu.
+      floatMenu($("sk-triads-menu"), function () {});
+      floatMenu($("sk-sevenths-menu"), function () {});
+      [["sk-triads-menu", "triads"], ["sk-sevenths-menu", "sevenths"]].forEach(function (pair) {
+        $(pair[0]).querySelector("summary").addEventListener("click", function (event) {
+          if (family !== pair[1]) {
+            event.preventDefault();
+            runChords(pair[1], true);
+          }
+        });
       });
       $("sk-triads-refresh").addEventListener("click", function () { runChords("triads"); });
       $("sk-sevenths-refresh").addEventListener("click", function () { runChords("sevenths", true); });

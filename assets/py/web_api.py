@@ -344,15 +344,26 @@ def _shape(pitches, root):
 
 
 def _voicing_label(pitches, root):
-    """"root position", "1st inversion" ..., "drop 2 · 1st inversion" for a drop
-    voicing, and for a spread that is neither, the order of its notes ("open 1-5-3")."""
+    """"root position", "1st inversion" ... for a closed stack. For a seventh chord a
+    drop voicing is "drop 2 · 1st inversion" (the inversion of the stack it was
+    dropped from) and any other spread is named by the order of its notes
+    ("open 1-5-3"; 1 is the root, 3 the third, 5 the fifth, 7 the seventh).
+    A triad has one drop, drop 2, which changes the order of the notes; its other
+    wide voicings keep the order of the stack and are "spread · root position" ..."""
     kind, inversion, voices = _shape(pitches, root)
     if kind == "closed":
         return INVERSIONS[inversion]
+    tones = sorted({(p - root) % 12 for p in pitches})
+    order = "-".join(DEGREES[tones.index((p - root) % 12)] for p in sorted(pitches))
+    if len(pitches) == 3:
+        if kind == "drop" and voices == (2,):
+            return "drop 2 \u00b7 " + INVERSIONS[inversion]
+        if kind == "drop":
+            return "spread \u00b7 " + INVERSIONS[inversion]
+        return "spread " + order
     if kind == "drop":
         return "drop " + "+".join(str(v) for v in voices) + " \u00b7 " + INVERSIONS[inversion]
-    tones = sorted({(p - root) % 12 for p in pitches})
-    return "open " + "-".join(DEGREES[tones.index((p - root) % 12)] for p in sorted(pitches))
+    return "open " + order
 
 
 def _seventh_class(pitches):
