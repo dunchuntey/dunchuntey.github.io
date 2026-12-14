@@ -306,17 +306,32 @@ def _seventh_of(pcs):
     return None
 
 
-# The ways to drop voices, as numbers counted from the top of the chord in its
-# default (closed) stack, where all four voices lie within one octave.
-DROPS = [(2,), (3,), (4,), (2, 3), (2, 4), (3, 4), (2, 3, 4)]
+INVERSIONS = ["root position", "1st inversion", "2nd inversion", "3rd inversion"]
+DEGREES = ["1", "3", "5", "7"]
 
 
-def _drop_label(pitches):
-    """"drop 2", "drop 2+4" ... if these four pitches are a closed stack with some
-    of its voices lowered by an octave, else None. Voice 1 is the top voice."""
+def _shape(pitches, root):
+    """Reads how a chord is voiced, from the order of its notes.
+
+    A closed stack is all the notes within one octave; it is in root position,
+    1st inversion ... according to which chord tone is lowest, and then its notes
+    are in that order (B D F#: root position; D F# B: 1st inversion).
+    A drop voicing is a closed stack with some voices (counted from the top of the
+    stack) lowered an octave. Its inversion is that of the stack it came from.
+    Returns (kind, inversion, voices): kind is "closed", "drop" or "open";
+    inversion is 0 for root position, 1 for 1st inversion ... (None for "open");
+    voices are the lowered voices, e.g. (2,) for drop 2 (None unless "drop")."""
     ordered = sorted(pitches)
-    for size in (1, 2, 3):
-        for lowered in combinations(range(4), size):
+    tones = sorted({(p - root) % 12 for p in ordered})
+
+    def inversion_of(stack):
+        return tones.index((min(stack) - root) % 12)
+
+    if ordered[-1] - ordered[0] <= 11:
+        return "closed", inversion_of(ordered), None
+    count = len(ordered)
+    for size in range(1, count):
+        for lowered in combinations(range(count), size):
             lifted = [p + 12 if k in lowered else p for k, p in enumerate(ordered)]
             if max(lifted) - min(lifted) > 11:
                 continue
@@ -324,17 +339,25 @@ def _drop_label(pitches):
             voices = tuple(sorted(top_down.index(lifted[k]) + 1 for k in lowered))
             if 1 in voices:
                 continue
-            return "drop " + "+".join(str(v) for v in voices)
-    return None
+            return "drop", inversion_of(lifted), voices
+    return "open", None, None
+
+
+def _voicing_label(pitches, root):
+    """"root position", "1st inversion" ..., "drop 2 · 1st inversion" for a drop
+    voicing, and for a spread that is neither, the order of its notes ("open 1-5-3")."""
+    kind, inversion, voices = _shape(pitches, root)
+    if kind == "closed":
+        return INVERSIONS[inversion]
+    if kind == "drop":
+        return "drop " + "+".join(str(v) for v in voices) + " \u00b7 " + INVERSIONS[inversion]
+    tones = sorted({(p - root) % 12 for p in pitches})
+    return "open " + "-".join(DEGREES[tones.index((p - root) % 12)] for p in sorted(pitches))
 
 
 def _seventh_class(pitches):
-    """"closed": all four notes within one octave (the basic stack and its
-    inversions). "drop": a closed stack with voices dropped an octave. "open":
-    any other spread."""
-    if max(pitches) - min(pitches) <= 11:
-        return "closed"
-    return "drop" if _drop_label(pitches) else "open"
+    """"closed", "drop" or "open" (see _shape); the root does not matter here."""
+    return _shape(pitches, 0)[0]
 
 
 def _find_sevenths(col, params):
@@ -369,27 +392,17 @@ def _is_plain(col, root, trios):
     return shape in ({0, 4, 7}, {0, 3, 7})
 
 
-INVERSIONS = ["root position", "1st inversion", "2nd inversion", "3rd inversion"]
-
-
-def _inversion(col, root, notes):
-    """0 for root position, 1 for 1st inversion ...: which chord tone is lowest."""
-    tones = sorted({(col.pcs[i] - root) % 12 for i in notes})
-    bass = min(notes, key=lambda i: inv.pitch_of(col, i))
-    return tones.index((col.pcs[bass] - root) % 12)
-
-
 def _arranged(col, found):
-    """Each chord's voicings in order: root position first, then 1st inversion ...,
-    and within one inversion from the lowest to the highest."""
+    """Each chord's voicings in order: root position first, then 1st inversion ...
+    (closed stacks, then drops, within each), and last the open spreads."""
+    def key(root, notes):
+        pitches = [inv.pitch_of(col, i) for i in notes]
+        kind, inversion, voices = _shape(pitches, root)
+        return (9 if inversion is None else inversion, ("closed", "drop", "open").index(kind),
+                voices or (), min(pitches))
+
     return {
-        (root, quality): sorted(
-            voicings,
-            key=lambda notes: (
-                _inversion(col, root, notes),
-                min(inv.pitch_of(col, i) for i in notes),
-            ),
-        )
+        (root, quality): sorted(voicings, key=lambda notes: key(root, notes))
         for (root, quality), voicings in found.items()
     }
 
@@ -487,24 +500,18 @@ def voicings(request):
 
 
 def voicing_labels(request):
-    """The name of each voicing, in the order `voicings` lists them: its inversion
-    ("root position", "1st inversion" ...), and for a drop voicing of a seventh
-    chord its drop first ("drop 2 · 1st inversion"). JSON: {chord name: [label]}."""
+    """The name of each voicing, in the order `voicings` lists them (see
+    _voicing_label). JSON: {chord name: [label, ...]}."""
     params = json.loads(request)
     _, col = _collections(params["state"], int(params.get("mode", 1)))
     found = _find(col, params)
     names = sk.FLATS if col.meta.get("shflat") == "b" else sk.SHARPS
-    labels = {}
-    for (root, quality), voicings in found.items():
-        row = []
-        for notes in voicings:
-            label = INVERSIONS[min(_inversion(col, root, notes), len(INVERSIONS) - 1)]
-            pitches = [inv.pitch_of(col, i) for i in notes]
-            if len(notes) == 4 and _seventh_class(pitches) == "drop":
-                label = _drop_label(pitches) + " \u00b7 " + label
-            row.append(label)
-        labels[f"{names[root]} {quality}"] = row
-    return json.dumps(labels)
+    return json.dumps({
+        f"{names[root]} {quality}": [
+            _voicing_label([inv.pitch_of(col, i) for i in notes], root) for notes in voicings
+        ]
+        for (root, quality), voicings in found.items()
+    })
 
 
 def compare_list(request):
