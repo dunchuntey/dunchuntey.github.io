@@ -951,7 +951,7 @@
         window.skeletons.runTriads();
       }));
     }
-    list.insertAdjacentElement("afterend", row);
+    list.parentNode.insertAdjacentElement("afterend", row);   // under the chord row, as before
     if (found.length) {
       choose(start);
     }
