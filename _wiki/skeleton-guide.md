@@ -4,109 +4,121 @@
 
  - **[Starting quickishly](#starting-quickishly)**
 
- - **[Modes, triads, and conversion](#modes-triads-and-conversion)** 
+ - **[Modes, triads and 7th chords, and conversion](#modes-triads-and-7th-chords-and-conversion)** 
 	 - [Modes](#modes)
-	 - [Triads](#triads)
+	 - [Triads & 7th Chords](#triads--7th-chords)
 	 - [Conversion](#conversion)
 
  - **[Saving skeleton seed](#saving-skeleton-seed)**
 
- - **[What, why, how](#what_why_how)**
-	 - [What](#what)
-	 - [Why](#why)
-	 - [Whow](#how)
-
- - **[Further reading](#further-reading)**
+ - **[Options](#options)**
 
 ## Starting quickishly
 
 ### You're in a hurry:
 
-1. Press the largest button you can see.
-	
-	1.1 Press the *Play* button to hear the <mark>skeleton</mark>, if you feel like it.
+1. Press the largest button you can see:
 
-2. Use the skeleton as you see fit on your instrument of choice.
+	1.1 Press the **Play** button to hear the <mark>skeleton</mark>, if you feel like it.
+
+3. Use the skeleton as you see fit on your instrument of choice.
 
 ### So you pressed the big button...
 
 A <mark>reprobate</mark> skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the *Options* button).
 
-Press notes on the staff or numbers on the tablature to select and hear those notes individually.
+Press notes on the staff or numbers on the tablature to select and hear (or deselect) those notes individually. Note that you can select more notes on the staff; the tab only allows you to select what would be playable on a guitar (a note per string).
 
 Press the *Play chord* button to hear the combination of notes you just pressed. Hopefully you thought out which ones to press in advance. If not, and your chord is a bit avant-garde, press the *Clear selection* button.
 
 The *Stop* button will release you from the shame of any mess you made.
 
-The button that reads *Reprobate* is the nature selection menu. 
+The button that reads *Reprobate* is the <mark>nature</mark> selection menu. 
 
-Generally, the chef recommends the Reprobate or Flagellant.
+The chef tends to recommend the Reprobate or Flagellant.
 
 Alternatively, you can tick the *Randomise nature* checkbox below the button you pressed at the beginning (the biggest one) to get a different nature each time you press the big button from the beginning.
 
-A button most likely reading *Muted pluck*, directly to the right of the nature selection menu, is where you can choose a different sound for your skeleton to be squeezed through. You can also transpose the octave of the sound relative to.
+A button most likely reading *Muted pluck*, directly to the right of the nature selection menu, is where you can choose a different sound for your skeleton to be squeezed through. You can also transpose the octave of the sound relative to the pitches shown on the staff or tab.
 
-## Modes, triads, and conversion
+## Modes, triads and 7th chords, and conversion
 
 ### Modes
 
 Below the notation you will most likely but not always see *Modes:* followed by some anachronistic numerals. Pressing these will display the possible "[modes](https://en.wikipedia.org/wiki/Mode_(music))" of the current skeleton. All elements of the UI now accommodate the new mode.
 
-### Triads
+### Triads & 7th Chords
 
-Next to the modes you'll see the *Triads* button, the pressing of which opens the options available for the display of triads (you may have noticed that a selection of triad names were displayed upon the pressing of the big button, if not, press the big button again until some do, if you care).
+Next to the modes you'll see the **Triads** and **7ths** buttons. Pressing either one while it's already active (illustrated by the pink highlight) will display the corresponding options. Pressing either one while it's not active will make it not not active and display the corresponding chords.
 
-The options for triads include:
+The options for triads are:
 - *All* (major, minor, augmented, and diminished triads) or 
 - *Simple* (major and minor triads)
 
 and:
-- *Open* (open position triads, i.e. constituent thirds can come from anywhere in the skeleton) or
-- *Closed* (close position triads, i.e. consituent thirds must be immediately adjacent)[^1]
+- *Closed* (closed position triad voicings and their inversions) or
+- *Open* (open position ["spread"] triad voicings and their inversions)[^1]
 
-Changing any of the above immediately updates the list of triads.
+The options for 7th chords are:
+- *All* (major, minor, dominant, half-diminished, diminished, minor major, and augmented major 7 chords) or
+- *Simple* (major, minor, and dominant 7 chords)
 
-The little refresh button next to the triad options will reorder the available triads. In all cases the triads are ordered from left to right using some basic voice-leading rules.
+and:
+- **Closed** (closed position 7th chords and their inversions) or
+- **Open** (open position ["spread"] 7th chord voicings and their inversions) or
+- **Drop** (drop voicings and inversion drop voicings) or
+- All possible combinations of the above, as each option is mutually exclusive
 
-Notice then, if you will, that you can and should press on the triad names found below these buttons. 
+Opting for any of the options immediately updates the list of chords.
 
-Doing so plays the chosen triad and selects it. Then:
-- Further voicings can be chosen, if available.
-- You can use the *Reorder from here* button to reorder the list of triads using the currently selected triad (+ voicing) as a point of departure for the voice-leading rules.
+The *small purple refresh* buttons next to both the *Triads* and *7ths* buttons will either reorder the chords for whichever view you currently have selected, or switch you to the other view and display the appropriate chords.
+
+The <mark>small purple play</mark> button to the left of the first chord name allows you to cycle through the chords, in order, with each press.
+
+Notice, also, if you will, that doing the immediately above or pressing on an individual chord reveals:
+- Available voicings for that chord (current is highlighted)
+- The *Reorder from here* button, which allows you to reorder the chords using the currently chosen chord and voicing as a point of departure for the voice-leading rules.
 
 ### Conversion
 
-The remaining button in this row is *Convert*, which allows you to see how the current skeleton would be interpreted either by the rules that define other natures or by the same nature with a different <mark>grouping</mark> value. All elements of the UI now accommodate the nature you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
+The remaining button in this row is *Convert*. This function lets you see how the current skeleton would be interpreted either by the rules that define other natures or by the rules of the same nature with a different <mark>grouping</mark> value, where possible. All elements of the UI accommodate the nature you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
 
 ## Saving skeleton seed
 
 The *Open* and *Copy* buttons found directly below the *Unearth* button allow you to manually save and recall skeleton seeds:
 - Press *Copy* to copy the skeleton's unique seed to your clipboard.
 - Press *Open* to display a text field where you can paste a skeleton's seed. Press the button again to load the seed.
-You can also bookmark the page when you find a skeleton you like; the seed is contained in the URL so it will be recalled with the saved address.
+You can also bookmark the page when you find a skeleton you like; the seed is contained in the URL and will be recalled with the saved address.
 
-<a id="what_why_how"></a>
-## What, Why, How
+## Options
 
-### What
+### Staff
 
-Skeletons are primarily intended as tools to aid both creative and technical practice. Their strict frameworks are often "geographically" unfamiliar whilst remaining logically approachable, and if approached in good faith they can provide an effective means of undermining phsyical and mental muscle memory and instigating the exploration of new creative paths.
+How you'd prefer staff notation to be presented.
 
-The "reprobate" skeleton is the purest expression of the idea I had for such a tool; an organised collection of pitches (or a "[set](https://en.wikipedia.org/wiki/Set_(music))") covering a fixed area of the guitar fretboard that would use a specific set of rules to govern its construction and therefore avoid overly resembling existing scales, or resembling scales at all.
+- Grand staff
+- Treble clef, 8vb
 
-The aforementioned rules allow for uniquely restricted tonalities and therefore a uniquely flexible approach.
+### Show
 
-<!-- original skeleton reprobate_2_5_s_0.4.5.7-->
+Whether you'd like to view skeletons staff notation, tablature, or both.
 
-<!-- Natures other than the retrobate and flagellant were gradually added purely out of a desire to do more than necessary — to refine by adding rather than taking away — so they're only available for posterity and for any accidentally worthy results they may produce. The retrobate and flagellant are ultimately the purest, or most honest, expression of the original concept. Frankly, they also provide the most interesting outcomes, in my opinion, with subsequent supposed expansions of the idea tending only to nurse neurotic maximalist proclivities.
-Even the triad-finding functions almost seem a step too far into the land of too much, but I feel they're more of an accessory to the beast rather than an extra unwieldy appendage — a tool for the user and not a core part of the idea itself — so I decided they could stay. I had considered developing the voice-led triad list idea further with options for finding and moving through chunks of harmony drawing inspiration from organum triplum and organum quadruplum, but this felt too much like trying to algorithmically arrive at creativity; a slippery slope to say the least. -->
+- Notation and tab
+- Notation only
+- Tab only
 
-### Why
+### Start note
 
-### How
+The note the skeleton starts on, between E2 and A3 (Frets 0 and 17 on the low E string of a guitar in standard tuning). Chosen at random by default.
 
-## Further reading
+#### *The following two options are chosen at random by default, but the randomisation is biased towards "sweet spot" settings:*
 
-The readme for the [initial program](https://github.com/dunchuntey/CS50P-Final-Project/blob/main/README.md#user-content-fnref-3-f09e9cc4b0958db43365e7ef27170c2a), which was limited both by my ability and the constraints of the CS50P final project.
+### Length
 
-[^1]: In this program and in both cases triads are only considered valid if playable on the guitar without straying from the set form of the skeleton; if a third exists on the same string, it doesn't count. Limitations are good.
+A number that is then fed to the grouping rules to create the skeleton.
+
+
+
+[^1]: In this program, triads and 7th chords are only considered valid if playable on the figurative or literal guitar without betraying the bounds of the skeleton; e.g., if a necessary interval exists on the same string, it won't count towards chord construction. I thought this to be a worthwhile design choice as I personally find there can be diminishing returns to having more options. In other words: arbitrary constraints can be fun.
+
+[^2] Indeed, skeletons are, first and foremost, physical patterns. The notes they contain are a consequences of that pattern being applied to a specific topography, and are not intended to be accessed outside of it.
