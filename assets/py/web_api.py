@@ -45,7 +45,9 @@ RANDOM_REDRAWS = 8   # how often a random grouping and length are redrawn if non
 IMPOSSIBLE = {(3, 12)}
 
 # The natures the page offers (the others stay in the program).
-OFFERED = tuple(kind for kind in sk.KINDS if kind != "schismatic")
+# Natures kept off the page for now: not in the menu, Randomise, Convert or seeds.
+WITHHELD = ("schismatic", "penitent", "zealot", "pietist")
+OFFERED = tuple(kind for kind in sk.KINDS if kind not in WITHHELD)
 
 # Which settings each kind takes.
 FIELDS = {
@@ -533,7 +535,7 @@ def compare_list(request):
     pattern, start_fret = col.meta["skeleton"], col.meta["start_fret"]
     options = []
     for kind in sk.KINDS:
-        if kind in sk.MELODIC:
+        if kind in sk.MELODIC or kind not in OFFERED:
             continue
         groupings = (None,) if kind in sk.NO_GROUPING else sorted(sk.LENGTH_RANGES)
         seen = set()
