@@ -48,7 +48,7 @@
       saved = JSON.parse(localStorage.getItem("sk-staff") || "{}");
     } catch (error) {}
     return {
-      layout: saved.layout || "guitar",
+      layout: saved.layout || "concert",
       sound: SOUNDS.hasOwnProperty(saved.sound) ? saved.sound : "tone",
       view: saved.view || "both",
       octave: Math.max(-OCTAVES, Math.min(OCTAVES, Math.round(Number(saved.octave) || 0))),
@@ -294,7 +294,7 @@
     menus.appendChild(sound.details);
     var display = dropdown("Options");
     display.appendChild(choice("layout", "Staff", [
-      ["guitar", "Guitar (treble, 8vb)"], ["concert", "Grand staff"],
+      ["guitar", "Treble clef 8vb"], ["concert", "Grand staff"],
     ]));
     display.appendChild(choice("view", "Show", [
       ["both", "Notation and tab"], ["staff", "Notation only"], ["tab", "Tab only"],
@@ -412,11 +412,24 @@
     }
     var step = concert ? (window.innerWidth < 700 ? 175 : 200) : 110;
     var systems = Math.ceil(data.line.length / per);
+    // Extra room above the staff when a note sits far above the top line (F5).
+    var letters = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 };
+    var extra = 0;
+    data.line.forEach(function (i) {
+      var note = data.notes[i];
+      if (concert && note.pitch < 60) {
+        return;
+      }
+      var key = keyOf(note, concert ? 0 : 1);
+      var place = Number(key.split("/")[1]) * 7 + letters[key.charAt(0)];
+      extra = Math.max(extra, (place - 38) * 5 + 10 - 50);
+    });
+    extra = Math.max(0, Math.ceil(extra));
     var renderer = new VF.Renderer(host, VF.Renderer.Backends.SVG);
-    renderer.resize(width, systems * step + 20);
+    renderer.resize(width, systems * step + 20 + extra);
     var ctx = renderer.getContext();
     for (var s = 0; s < systems; s++) {
-      drawSystem(VF, ctx, data.line.slice(s * per, (s + 1) * per), s * step, width, concert);
+      drawSystem(VF, ctx, data.line.slice(s * per, (s + 1) * per), s * step + extra, width, concert);
     }
     host.style.minHeight = "";
     // Side by side, the tab box starts level with the top line of the staff.
