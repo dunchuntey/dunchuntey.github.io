@@ -14,7 +14,6 @@
   var app = document.getElementById("skeletons-app");
   var api = null; // the Python bridge (web_api.py)
   var kinds = [];
-  var revealed = false; // true once the hidden natures have been revealed (until reload)
   var current = null; // {state, mode} of the skeleton on show
   var keepNature = false; // true while a change of nature runs Generate
   var family = "triads"; // the chords on show: "triads" or "sevenths"
@@ -22,7 +21,6 @@
   window.skeletons = {
     get api() { return api; },
     get current() { return current; },
-    get revealed() { return revealed; },
     // What the chord list on show was asked for: state, mode and the menu choices.
     chordParams: function () { return chordParams(family); },
     runTriads: function () { runChords(family); },
@@ -143,25 +141,6 @@
     }
   }
 
-  function isShown(kind) {
-    return !kind.hidden || revealed;
-  }
-
-  // Shows the hidden natures in the Nature list (until the page is reloaded).
-  function reveal() {
-    if (revealed) {
-      return;
-    }
-    revealed = true;
-    Array.prototype.forEach.call($("sk-kind-list").children, function (item) {
-      item.hidden = false;
-    });
-    var mark = $("sk-kind-list").querySelector(".sk-secret");
-    if (mark) {
-      mark.remove();
-    }
-  }
-
   function kindLabel(id) {
     return id.charAt(0).toUpperCase() + id.slice(1);
   }
@@ -267,21 +246,12 @@
       var item = make("button", kindLabel(kind.id));
       item.type = "button";
       item.dataset.kind = kind.id;
-      item.hidden = !isShown(kind);
       item.addEventListener("click", function () {
         $("sk-nature").querySelector(".sk-pop").hidden = true;
         chooseNature(kind.id);
       });
       $("sk-kind-list").appendChild(item);
     });
-    // A small, unlabelled mark at the end of the list reveals the hidden natures.
-    if (kinds.some(function (kind) { return kind.hidden; })) {
-      var secret = make("button", "\u00B7", "sk-secret");
-      secret.type = "button";
-      secret.setAttribute("aria-label", "More natures");
-      secret.addEventListener("click", reveal);
-      $("sk-kind-list").appendChild(secret);
-    }
     // The Nature button opens its list under it; a click elsewhere closes it.
     var naturePop = $("sk-nature").querySelector(".sk-pop");
     $("sk-kind-name").addEventListener("click", function () {
@@ -318,8 +288,7 @@
   function generate() {
     setMessage("");
     if ($("sk-random-kind").checked && !keepNature) {
-      var pool = kinds.filter(isShown);
-      $("sk-kind").value = pool[Math.floor(Math.random() * pool.length)].id;
+      $("sk-kind").selectedIndex = Math.floor(Math.random() * kinds.length);
       updateFields();
     }
     var result = call("generate", readParams());
@@ -332,11 +301,6 @@
 
   function render(result) {
     current = { state: result.state, mode: result.mode };
-    // A hidden nature opened by a seed, an address or Convert shows the rest too.
-    var shown = kinds.filter(function (kind) { return kind.id === result.state.kind; })[0];
-    if (shown && shown.hidden) {
-      reveal();
-    }
     $("sk-output").hidden = false;
     $("sk-tab").textContent = result.text;
     renderModes(result.modes);
