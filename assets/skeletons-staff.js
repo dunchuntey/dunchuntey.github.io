@@ -680,6 +680,7 @@
     var options = JSON.parse(page.api.compare_list(JSON.stringify({
       state: page.current.state,
       mode: page.current.mode,
+      revealed: page.revealed,
     })));
     var list = make("span", "", { className: "sk-list" });
     options.forEach(function (option) {

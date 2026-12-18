@@ -46,6 +46,9 @@ IMPOSSIBLE = {(3, 12)}
 
 # The natures the page offers (the others stay in the program).
 OFFERED = tuple(kind for kind in sk.KINDS if kind != "schismatic")
+# Offered, but kept out of the menus until the page reveals them (seeds and
+# addresses naming them always work).
+HIDDEN = ("penitent", "zealot", "pietist")
 
 # Which settings each kind takes.
 FIELDS = {
@@ -173,6 +176,7 @@ def kinds_info():
             "id": kind,
             "description": inv.VARIATIONS[kind].description,
             "fields": FIELDS[kind],
+            "hidden": kind in HIDDEN,
             "lengths": {
                 key: [list(pair) for pair in pairs]
                 for key, pairs in LENGTHS.get(kind, {}).items()
@@ -534,6 +538,8 @@ def compare_list(request):
     options = []
     for kind in sk.KINDS:
         if kind in sk.MELODIC:
+            continue
+        if kind in HIDDEN and not params.get("revealed"):
             continue
         groupings = (None,) if kind in sk.NO_GROUPING else sorted(sk.LENGTH_RANGES)
         seen = set()
