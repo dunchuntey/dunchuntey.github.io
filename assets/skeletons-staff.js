@@ -947,9 +947,6 @@
           }
         });
       }));
-      row.appendChild(button("Reset order", function () {
-        window.skeletons.runTriads();
-      }));
     }
     list.parentNode.insertAdjacentElement("afterend", row);   // under the chord row, as before
     if (found.length) {
