@@ -24,11 +24,13 @@ MIN_WIDTH = 40  # narrowest frame around a printed skeleton
 ZEALOT_CEILING = OCTAVE  # the zealot spans at most an octave (offsets 0 to 12)
 ZEALOT_MAX_LENGTH = 12  # longest zealot drawn when the length is left on random
 
-KINDS = ("reprobate", "flagellant", "penitent", "zealot", "pietist", "schismatic")
+KINDS = ("reprobate", "flagellant", "penitent", "zealot", "pietist", "schismatic", "heretic")
 # Kinds whose modes are not defined yet: only mode I is possible.
 NO_MODES = ("pietist", "schismatic")
 # Kinds with no string grouping: their pattern is not tied to one.
 NO_GROUPING = ("zealot", "pietist")
+# Kinds that only work with some groupings (a grouping of 1 has nothing to mirror).
+GROUPINGS = {"heretic": (2, 3)}
 # Kinds whose tab does not depend on the grouping: it only sets their ceiling.
 GROUPING_IGNORED = ("penitent",)
 # Kinds that are melodies, not sorted patterns: the other kinds cannot place them,
@@ -42,6 +44,11 @@ PIETIST_MAX_GAP = 2  # widest step between neighbouring notes: a major second
 
 # grouping -> (min length, max length). Ceiling is 5 * grouping - 1 (4, 9, 14).
 LENGTH_RANGES = {1: (2, 4), 2: (2, 8), 3: (3, 12)}
+
+
+def groupings_for(kind=None):
+    """The groupings a kind can use."""
+    return GROUPINGS.get(kind, tuple(LENGTH_RANGES))
 
 
 def ceiling_for(grouping):
@@ -220,6 +227,20 @@ def place_flagellant(skeleton, grouping, start_fret):
     return frets
 
 
+def place_heretic(skeleton, grouping, start_fret):
+    """Heretic: fret numbers for each string (low to high), as six lists.
+
+    The reprobate's pattern, with the string groups mirrored in turn. The lowest
+    group is placed as in the reprobate, the next one up has its strings in the
+    opposite order (the same frets, flipped top to bottom), the next is as the
+    reprobate again, and so on. The mirror lies between the groups.
+    """
+    frets = place_skeleton(skeleton, grouping, start_fret)
+    for first in range(grouping, len(frets), 2 * grouping):
+        frets[first:first + grouping] = frets[first:first + grouping][::-1]
+    return frets
+
+
 def string_for(pitch, start_fret):
     """The string a pitch falls on, or None if it is out of the hand's reach.
 
@@ -348,6 +369,7 @@ PLACERS = {
     "zealot": place_zealot,
     "pietist": place_pietist,
     "schismatic": place_schismatic,
+    "heretic": place_heretic,
 }
 
 
@@ -405,9 +427,16 @@ def curation_failure(skeleton, grouping, start_fret, kind="reprobate"):
     ceiling = ceiling_of(kind, grouping, start_fret)
     if skeleton[-1] > ceiling:
         return "reaches past its ceiling"
+    if kind == "heretic" and grouping not in groupings_for(kind):
+        return "needs a grouping of 2 or 3"
     frets = PLACERS[kind](skeleton, grouping, start_fret)
     if not all(frets):
         return "leaves a string empty"
+    if kind == "heretic":
+        if grouping not in groupings_for(kind):
+            return "needs a grouping of 2 or 3"
+        if frets == place_skeleton(skeleton, grouping, start_fret):
+            return "is the same as a reprobate"
     if not is_playable(frets, STRETCHES.get(kind, STRETCH)):
         return "does not fit the neck and the stretch"
     if kind == "pietist":
@@ -471,18 +500,20 @@ def int_or_random(value, name):
     raise SystemExit(f"{name}: a number or 'r' for random.")
 
 
-def choose_settings(grouping, length):
+def choose_settings(grouping, length, kind=None):
     """Resolve random (None) choices into a valid (grouping, length) pair."""
     if grouping is None:
         options = [
             g
             for g, (lo, hi) in LENGTH_RANGES.items()
-            if length is None or lo <= length <= hi
+            if g in groupings_for(kind) and (length is None or lo <= length <= hi)
         ]
         if not options:
             raise SystemExit("Length must be between 2 and 12.")
         grouping = random.choice(options)
-    elif grouping not in LENGTH_RANGES:
+    elif grouping not in groupings_for(kind):
+        if kind == "heretic":
+            raise SystemExit("Grouping: 2 or 3 for the heretic, or 'r' for random.")
         raise SystemExit("Grouping: 1 to 3 or 'r' for random.")
 
     lo, hi = LENGTH_RANGES[grouping]
@@ -513,6 +544,7 @@ def make_parser():
     parser.add_argument(
         "-g", "--grouping", default="r",
         help="Grouping size, 1 to 3, or 'r' for random (default). "
+        "The heretic takes 2 or 3 only. "
         "Ignored by the zealot, the pietist and the schismatic.",
     )
     parser.add_argument(
@@ -598,7 +630,7 @@ def draw_settings(args, kind):
         return None, length, start_fret
 
     grouping, length = choose_settings(
-        int_or_random(args.grouping, "Grouping"), length
+        int_or_random(args.grouping, "Grouping"), length, kind
     )
     return grouping, length, start_fret
 

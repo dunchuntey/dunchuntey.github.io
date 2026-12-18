@@ -49,6 +49,12 @@ IMPOSSIBLE = {(3, 12)}
 WITHHELD = ("schismatic", "penitent", "zealot", "pietist")
 OFFERED = tuple(kind for kind in sk.KINDS if kind not in WITHHELD)
 
+# The heretic is newer than the inversions program: the page adds it to that
+# program's variations itself.
+inv.VARIATIONS["heretic"] = inv.skeleton_variation(
+    "heretic", "Raw repetition of a physical pattern, mirrored between string groups"
+)
+
 # Which settings each kind takes.
 FIELDS = {
     "reprobate": ["fret", "grouping", "length"],
@@ -56,6 +62,7 @@ FIELDS = {
     "penitent": ["fret", "grouping", "length"],
     "zealot": ["fret", "length"],
     "pietist": ["fret"],
+    "heretic": ["fret", "grouping", "length"],
     "schismatic": ["fret", "length", "string", "interval"],
 }
 
@@ -76,6 +83,10 @@ LENGTHS = {
     },
     "penitent": {
         "1": [(2, 4)] * 18,
+        "2": [(2, 8)] * 18,
+        "3": [(3, 11)] * 18,
+    },
+    "heretic": {
         "2": [(2, 8)] * 18,
         "3": [(3, 11)] * 18,
     },
@@ -184,7 +195,7 @@ def kinds_info():
     ])
 
 
-def _page_defaults(grouping, length):
+def _page_defaults(grouping, length, kind=None):
     """Fill in a blank grouping and length: random, but leaning towards the
     favoured ones. Anything the person typed is left alone."""
     def pick(values, favoured):
@@ -194,7 +205,7 @@ def _page_defaults(grouping, length):
     try:
         if grouping is None:
             fits = [
-                g for g in sorted(sk.LENGTH_RANGES)
+                g for g in sk.groupings_for(kind)
                 if length is None or sk.LENGTH_RANGES[g][0] <= int(length) <= sk.LENGTH_RANGES[g][1]
             ]
             if fits:
@@ -238,7 +249,7 @@ def generate(request):
         # inside); only a randomly drawn length is redrawn, a few times.
         for _ in range(1 if length_in else RANDOM_REDRAWS):
             if "grouping" in FIELDS[kind]:
-                grouping_try, length_try = _page_defaults(grouping_in, length_in)
+                grouping_try, length_try = _page_defaults(grouping_in, length_in, kind)
             else:  # the other natures keep the program's own random choices
                 grouping_try, length_try = grouping_in, length_in
             if "grouping" in FIELDS[kind]:

@@ -186,7 +186,23 @@
     FIELD_IDS.forEach(function (id) {
       $("sk-row-" + id).hidden = kind.fields.indexOf(id) === -1;
     });
+    fillGroupings(kind);
     fillLengths();
+  }
+
+  // The groupings the nature can use (the heretic has no grouping of 1).
+  function fillGroupings(kind) {
+    var select = $("sk-grouping");
+    var keep = select.value;
+    var options = [["", "random"]];
+    Object.keys(kind.lengths || {}).sort().forEach(function (key) {
+      if (/^[0-9]+$/.test(key)) {
+        options.push([key, key]);
+      }
+    });
+    clear(select);
+    fill(select, options);
+    select.value = options.some(function (option) { return option[0] === keep; }) ? keep : "";
   }
 
   // The start notes: from the open low E (fret 0) up to fret 17, named by the
