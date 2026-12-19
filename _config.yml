@@ -15,6 +15,20 @@ header_pages:
   - about.md
   - tools.html
   - music.html
+  - wiki.html
+
+# The wiki: one Markdown file per article in the _wiki folder, each at /wiki/<file name>/.
+collections:
+  wiki:
+    output: true
+    permalink: /wiki/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: wiki
+    values:
+      layout: wiki
 
 exclude:
   - README.md

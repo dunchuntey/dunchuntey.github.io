@@ -39,6 +39,8 @@ import skeletons_rehash as sk  # noqa: E402
 FAVOURED_GROUPINGS = (2, 3)
 FAVOURED_LENGTHS = (3, 6)
 BIAS = 6
+LOW_FRET_LIMIT = 10   # a random start note leans towards D3 (fret 10) and below
+LOW_FRET_BIAS = 1.5   # how much more likely each of those frets is
 RANDOM_REDRAWS = 8   # how often a random grouping and length are redrawn if none fits
 # (grouping, length) pairs for which no skeleton exists (counted by brute force
 # for reprobate, flagellant and penitent). Searching for one would only hang.
@@ -195,6 +197,13 @@ def kinds_info():
     ])
 
 
+def _random_fret():
+    """A random start fret, slightly favouring D3 and lower."""
+    frets = list(range(sk.MAX_FRET + 1))
+    weights = [LOW_FRET_BIAS if fret <= LOW_FRET_LIMIT else 1 for fret in frets]
+    return random.choices(frets, weights)[0]
+
+
 def _page_defaults(grouping, length, kind=None):
     """Fill in a blank grouping and length: random, but leaning towards the
     favoured ones. Anything the person typed is left alone."""
@@ -244,10 +253,11 @@ def generate(request):
     kind = params["kind"]
     grouping_in = _blank(params.get("grouping"))
     length_in = _blank(params.get("length"))
+    fret_in = _blank(params.get("fret"))
     try:
         # A length typed by the person is tried once (the program already retries
         # inside); only a randomly drawn length is redrawn, a few times.
-        for _ in range(1 if length_in else RANDOM_REDRAWS):
+        for _ in range(1 if (length_in and fret_in) else RANDOM_REDRAWS):
             if "grouping" in FIELDS[kind]:
                 grouping_try, length_try = _page_defaults(grouping_in, length_in, kind)
             else:  # the other natures keep the program's own random choices
@@ -257,7 +267,7 @@ def generate(request):
                 if reason:
                     return json.dumps({"error": reason})
             args = argparse.Namespace(
-                fret=_blank(params.get("fret")) or "r",
+                fret=fret_in or str(_random_fret()),
                 grouping=grouping_try or "r",
                 length=length_try,
                 string=_blank(params.get("string")),

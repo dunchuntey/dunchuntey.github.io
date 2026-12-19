@@ -1,4 +1,8 @@
-# An overview of the skeleton tool
+---
+title: An overview of the skeleton tool
+category: tools
+summary: How to unearth skeletons, get to konw them, and eventually exploit them
+---
 
 ### Contents
 
@@ -121,4 +125,4 @@ A number that is then fed to the grouping rules to create the skeleton.
 
 [^1]: In this program, triads and 7th chords are only considered valid if playable on the figurative or literal guitar without betraying the bounds of the skeleton; e.g., if a necessary interval exists on the same string, it won't count towards chord construction. I thought this to be a worthwhile design choice as I personally find there can be diminishing returns to having more options. In other words: arbitrary constraints can be fun.
 
-[^2] Indeed, skeletons are, first and foremost, physical patterns. The notes they contain are a consequences of that pattern being applied to a specific topography, and are not intended to be accessed outside of it.
+[^2]: Indeed, skeletons are, first and foremost, physical patterns. The notes they contain are a consequences of that pattern being applied to a specific topography, and are not intended to be accessed outside of it.

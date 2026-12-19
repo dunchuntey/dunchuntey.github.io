@@ -3,7 +3,7 @@
 #   image_focus: optional; which part stays visible when the picture is cropped,
 #                e.g. "center 65%" (horizontal vertical)
 #   image_alt:   optional; a description for screen readers
-#   wiki:        optional; leave it out until the wiki page exists
+#   wiki:        optional; the wiki article, e.g. /wiki/skeletons/
 
 - name: Skeletons
   url: /skeletons/
@@ -12,6 +12,7 @@
   title_image: /assets/images/skeletons-title.png
   image_focus: center 65%
   image_alt: Skeletons playing trumpets and drums in a woodcut
+  wiki: /wiki/skeleton-guide/
 
 # - name: Scale
 #   url: /scale/

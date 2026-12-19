@@ -1,0 +1,33 @@
+---
+layout: page
+title: wiki
+permalink: /wiki/
+---
+{%- assign articles = site.wiki | sort: "title" -%}
+{%- assign groups = articles | group_by: "category" | sort: "name" -%}
+
+{%- for group in groups -%}
+  {%- if group.name != "" -%}
+<h2>{{ group.name | downcase }}</h2>
+<ul>
+    {%- for article in group.items %}
+  <li><a href="{{ article.url | relative_url }}">{{ article.title | escape }}</a>{% if article.summary %} &ndash; {{ article.summary }}{% endif %}</li>
+    {%- endfor %}
+</ul>
+  {%- endif -%}
+{%- endfor -%}
+
+{%- for group in groups -%}
+  {%- if group.name == "" -%}
+<h2>other</h2>
+<ul>
+    {%- for article in group.items %}
+  <li><a href="{{ article.url | relative_url }}">{{ article.title | escape }}</a>{% if article.summary %} &ndash; {{ article.summary }}{% endif %}</li>
+    {%- endfor %}
+</ul>
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if articles.size == 0 -%}
+<p>Nothing here yet.</p>
+{%- endif -%}
