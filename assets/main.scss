@@ -24,7 +24,7 @@
 
 
 // The variables minima actually reads.
-$background-color: #014236;             // Page background 00665A
+$background-color: #00665A;             // Page background
 $text-color: #b9f0aa;                 // Main body text, and the header navigation links.
 $brand-color: #b9f0aa;                // Link colour. Also the base for visited links, which
 //                                         minima darkens by 15%.
@@ -81,3 +81,6 @@ button:hover, select:hover { border-color: #b9f0aa; }
     padding: 0.65rem 3.5rem 0.65rem 0;
   }
 }
+
+// Wiki pages (the index and the articles) get their own background.
+body:has(.wiki-page) { background-color: #26204a; }
