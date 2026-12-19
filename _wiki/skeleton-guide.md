@@ -1,7 +1,7 @@
 ---
-title: An overview of the skeleton tool
+title: An overview of the skeletons tool
 category: tools
-summary: How to unearth skeletons, get to konw them, and eventually exploit them
+summary: Unearthing skeletons, getting to know them, and exploiting them
 ---
 
 ### Contents
@@ -64,7 +64,7 @@ and:
 - **Open** (open position ["spread"] triad voicings and their inversions)[^1]
 
 The options for 7th chords are:
-- *All* (major, minor, dominant, half-diminished, diminished, minor major, and augmented major 7 chords) or
+- **All** (major, minor, dominant, half-diminished, diminished, minor major, and augmented major 7 chords) or
 - **Simple** (major, minor, and dominant 7 chords)
 
 and:
@@ -75,7 +75,7 @@ and:
 
 Opting for any of the options immediately updates the list of chords.
 
-The *small purple refresh* buttons next to both the *Triads* and *7ths* buttons will either reorder the chords for whichever view you currently have selected, or switch you to the other view and display the appropriate chords.
+The **small purple refresh** buttons next to both the **Triads** and **7ths** buttons will either reorder the chords for whichever view you currently have selected, or switch you to the other view and display the appropriate chords.
 
 The <mark>small purple play</mark> button to the left of the first chord name allows you to cycle through the chords, in order, with each press.
 
@@ -85,13 +85,13 @@ Notice, also, if you will, that doing the immediately above or pressing on an in
 
 ### Conversion
 
-The remaining button in this row is *Convert*. This function lets you see how the current skeleton would be interpreted either by the rules that define other natures or by the rules of the same nature with a different <mark>grouping</mark> value, where possible. All elements of the UI accommodate the nature you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
+The remaining button in this row is **Convert**. This function lets you see how the current skeleton would be interpreted either by the rules that define other natures or by the rules of the same nature with a different <mark>grouping</mark> value, where possible. All elements of the UI accommodate the nature you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
 
 ## Saving skeleton seed
 
-The *Open* and *Copy* buttons found directly below the *Unearth* button allow you to manually save and recall skeleton seeds:
-- Press *Copy* to copy the skeleton's unique seed to your clipboard.
-- Press *Open* to display a text field where you can paste a skeleton's seed. Press the button again to load the seed.
+The **Open** and **Copy** buttons found directly below the **Unearth** button allow you to manually save and recall skeleton seeds:
+- Press **Copy** to copy the skeleton's unique seed to your clipboard.
+- Press **Open** to display a text field where you can paste a skeleton's seed. Press the button again to load the seed.
 You can also bookmark the page when you find a skeleton you like; the seed is contained in the URL and will be recalled with the saved address.
 
 ## Options
@@ -111,6 +111,10 @@ Whether you'd like to view skeletons staff notation, tablature, or both.
 - Notation only
 - Tab only
 
+### Symbols
+
+Display sharps as flats or flats as sharps.
+
 ### Start note
 
 The note the skeleton starts on, between E2 and A3 (Frets 0 and 17 on the low E string of a guitar in standard tuning). Chosen at random by default.
@@ -119,8 +123,12 @@ The note the skeleton starts on, between E2 and A3 (Frets 0 and 17 on the low E 
 
 ### Length
 
-A number that is then fed to the grouping rules to create the skeleton.
+A number that is then fed to the grouping rule to create the skeleton.
+
+### Grouping
+
+A value of between and including 1 and 3 that determines the skeleton's "depth". It directly refers to the number of guitar strings a pattern will span before repeating.
 
 
 
-[^1]: In this program, triads and 7th chords are only considered valid if playable on the figurative or literal guitar without betraying the bounds of the skeleton; e.g., if a necessary interval exists on the same string, it won't count towards chord construction. I thought this to be a worthwhile design choice as I personally find there can be diminishing returns to having more options. In other words: arbitrary constraints can be fun.
+[^1]: In this program, triads and 7th chords are only considered valid if playable on the figurative or literal guitar without betraying the bounds of the skeleton; e.g., if a necessary interval exists on the same string, it won't count towards chord construction. I thought this to be a worthwhile design choice as I personally find there to be diminishing returns in having more options. In other words: arbitrary constraints can be fun.

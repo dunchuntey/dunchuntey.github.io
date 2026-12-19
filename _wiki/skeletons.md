@@ -1,4 +1,8 @@
-# Skeletons
+---
+title: Skeletons
+category: tools
+summary: The ins, outs, and betweens of skeletons concept
+---
 
  - **[What, why, how](#what-why-how)**
 	 - [What](#what)
@@ -6,11 +10,9 @@
 	 - [Whow](#how)
 
  - **[Natures](#natures)**
-     - Reprobate
-     - Flagellant
-     - Penitent
-     - Zealot
-     - Pietist
+     - [Reprobate](#reprobate)
+     - [Flagellant](#flagellant)
+     - [Heretic](#heretic)
 
  - **[Further reading](#further-reading)**
 
@@ -39,11 +41,7 @@ Even the triad-finding functions almost seem a step too far into the land of too
 
 ### Flagellant
 
-### Penitent
-
-### Zealot
-
-### Pietist
+### Heretic
 
 ## Further reading
 

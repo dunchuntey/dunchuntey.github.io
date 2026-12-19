@@ -79,7 +79,7 @@ permalink: /tools/
     <div class="tool-body">
       <h2><a href="{{ tool.url | relative_url }}">{% if tool.title_image %}<img class="tool-title-image" src="{{ tool.title_image | relative_url }}" alt="{{ tool.name }}">{% else %}{{ tool.name }}{% endif %}</a></h2>
       <p>{{ tool.description }}</p>
-      <p class="tool-links" style="color: #000000;">{% if tool.wiki %}<a href="{{ tool.wiki | relative_url }}">wiki</a>{% else %}<span class="tool-soon">wiki soon</span>{% endif %}</p>
+      <p class="tool-links">{% if tool.wiki %}<a href="{{ tool.wiki | relative_url }}" style="color: #26204a;">wiki</a>{% else %}<span class="tool-soon">wiki soon</span>{% endif %}</p>
     </div>
   </article>
 {% endfor %}

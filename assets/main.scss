@@ -26,7 +26,7 @@
 // The variables minima actually reads.
 $background-color: #00665A;             // Page background
 $text-color: #b9f0aa;                 // Main body text, and the header navigation links.
-$brand-color: #b9f0aa;                // Link colour. Also the base for visited links, which
+$brand-color: #f8f2d9;                // Link colour. Also the base for visited links, which
 //                                         minima darkens by 15%.
 $grey-color: #e1aaf0;                 // Muted text: post dates, quote text, small print.
 $grey-color-light: #beaaf0;           // Thin lines and borders: under the header, above the
@@ -41,7 +41,7 @@ html { color-scheme: dark; }
 
 // Links. Minima darkens visited links, which is unreadable on a dark page.
 a:link { color: $brand-color; text-decoration: underline dotted; }
-a:visited { color: #b9f0aa; }
+a:visited { color: #e8d27f; }
 a:hover { color: #f0beaa; text-decoration: underline; }
 
 // Code and tab output blocks (the skeleton results).
