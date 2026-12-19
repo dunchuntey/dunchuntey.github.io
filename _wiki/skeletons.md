@@ -48,3 +48,5 @@ Even the triad-finding functions almost seem a step too far into the land of too
 ## Further reading
 
 The readme for the [initial program](https://github.com/dunchuntey/CS50P-Final-Project/blob/main/README.md#user-content-fnref-3-f09e9cc4b0958db43365e7ef27170c2a), which was limited both by my ability and the constraints of the CS50P final project.
+
+[^2]: Indeed, skeletons are, first and foremost, physical patterns. The notes they contain are a consequence of that pattern being applied to a specific topography, and are not intended to be accessed outside of it.

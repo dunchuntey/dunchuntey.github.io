@@ -29,43 +29,43 @@ summary: How to unearth skeletons, get to konw them, and eventually exploit them
 
 ### So you pressed the big button...
 
-A <mark>reprobate</mark> skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the *Options* button).
+A <mark>reprobate</mark> skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the **Options** button).
 
 Press notes on the staff or numbers on the tablature to select and hear (or deselect) those notes individually. Note that you can select more notes on the staff; the tab only allows you to select what would be playable on a guitar (a note per string).
 
-Press the *Play chord* button to hear the combination of notes you just pressed. Hopefully you thought out which ones to press in advance. If not, and your chord is a bit avant-garde, press the *Clear selection* button.
+Press the **Play chord** button to hear the combination of notes you just pressed. Hopefully you thought out which ones to press in advance. If not, and your chord is a bit avant-garde, press the **Clear selection** button.
 
-The *Stop* button will release you from the shame of any mess you made.
+The **Stop** button will release you from the shame of any mess you made.
 
-The button that reads *Reprobate* is the <mark>nature</mark> selection menu. 
+The button that reads **Reprobate** is the <mark>nature</mark> selection menu. 
 
 The chef tends to recommend the Reprobate or Flagellant.
 
-Alternatively, you can tick the *Randomise nature* checkbox below the button you pressed at the beginning (the biggest one) to get a different nature each time you press the big button from the beginning.
+Alternatively, you can tick the **Randomise nature** checkbox below the button you pressed at the beginning (the biggest one) to get a different nature each time you press the big button from the beginning.
 
-A button most likely reading *Muted pluck*, directly to the right of the nature selection menu, is where you can choose a different sound for your skeleton to be squeezed through. You can also transpose the octave of the sound relative to the pitches shown on the staff or tab.
+A button most likely reading **Muted pluck**, directly to the right of the nature selection menu, is where you can choose a different sound for your skeleton to be squeezed through. You can also transpose the octave of the sound relative to the pitches shown on the staff or tab.
 
 ## Modes, triads and 7th chords, and conversion
 
 ### Modes
 
-Below the notation you will most likely but not always see *Modes:* followed by some anachronistic numerals. Pressing these will display the possible "[modes](https://en.wikipedia.org/wiki/Mode_(music))" of the current skeleton. All elements of the UI now accommodate the new mode.
+Below the notation you will most likely but not always see **Modes:** followed by some anachronistic numerals. Pressing these will display the possible "[modes](https://en.wikipedia.org/wiki/Mode_(music))" of the current skeleton. All elements of the UI now accommodate the new mode.
 
 ### Triads & 7th Chords
 
 Next to the modes you'll see the **Triads** and **7ths** buttons. Pressing either one while it's already active (illustrated by the pink highlight) will display the corresponding options. Pressing either one while it's not active will make it not not active and display the corresponding chords.
 
 The options for triads are:
-- *All* (major, minor, augmented, and diminished triads) or 
-- *Simple* (major and minor triads)
+- **All** (major, minor, augmented, and diminished triads) or 
+- **Simple** (major and minor triads)
 
 and:
-- *Closed* (closed position triad voicings and their inversions) or
-- *Open* (open position ["spread"] triad voicings and their inversions)[^1]
+- **Closed** (closed position triad voicings and their inversions) or
+- **Open** (open position ["spread"] triad voicings and their inversions)[^1]
 
 The options for 7th chords are:
 - *All* (major, minor, dominant, half-diminished, diminished, minor major, and augmented major 7 chords) or
-- *Simple* (major, minor, and dominant 7 chords)
+- **Simple** (major, minor, and dominant 7 chords)
 
 and:
 - **Closed** (closed position 7th chords and their inversions) or
@@ -124,5 +124,3 @@ A number that is then fed to the grouping rules to create the skeleton.
 
 
 [^1]: In this program, triads and 7th chords are only considered valid if playable on the figurative or literal guitar without betraying the bounds of the skeleton; e.g., if a necessary interval exists on the same string, it won't count towards chord construction. I thought this to be a worthwhile design choice as I personally find there can be diminishing returns to having more options. In other words: arbitrary constraints can be fun.
-
-[^2]: Indeed, skeletons are, first and foremost, physical patterns. The notes they contain are a consequences of that pattern being applied to a specific topography, and are not intended to be accessed outside of it.
