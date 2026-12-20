@@ -1,6 +1,6 @@
 ---
 title: Skeletons - Quickstart and Overview
-category: tools
+main: true
 summary: Unearthing skeletons, getting to know them, and exploiting them
 ---
 
@@ -28,13 +28,13 @@ summary: Unearthing skeletons, getting to know them, and exploiting them
 
 1. Press the largest button you can see:
 
-	1.1 Press the **Play** button to hear the <mark>skeleton</mark>, if you feel like it.
+	1.1 Press the **Play** button to hear the skeleton, if you feel like it.
 
 3. Use the skeleton as you see fit on your instrument of choice.
 
 ### So you pressed the big button...
 
-A <mark>reprobate</mark> skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the **Options** button).
+A reprobate skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the **Options** button).
 
 Press notes on the staff or numbers on the tablature to select and hear (or deselect) those notes individually. Note that you can select more notes on the staff; the tab only allows you to select what would be playable on a guitar (a note per string).
 
@@ -42,7 +42,7 @@ Press the **Play chord** button to hear the combination of notes you just presse
 
 The **Stop** button will release you from the shame of any mess you made.
 
-The button that reads **Reprobate** is the <mark>nature</mark> selection menu. 
+The button that reads **Reprobate** is the nature selection menu. 
 
 The chef tends to recommend the Reprobate or Flagellant.
 
@@ -82,15 +82,15 @@ Opting for any of the options immediately updates the list of chords.
 
 The **small purple refresh** buttons next to both the **Triads** and **7ths** buttons will either reorder the chords for whichever view you currently have selected, or switch you to the other view and display the appropriate chords.
 
-The <mark>small purple play</mark> button to the left of the first chord name allows you to cycle through the chords, in order, with each press.
+The **small purple play** button to the left of the first chord name allows you to cycle through the chords, in order, with each press.
 
 Notice, also, if you will, that doing the immediately above or pressing on an individual chord reveals:
 - Available voicings for that chord (current is highlighted)
-- The *Reorder from here* button, which allows you to reorder the chords using the currently chosen chord and voicing as a point of departure for the voice-leading rules.
+- The **Reorder from here** button, which allows you to reorder the chords using the currently chosen chord and voicing as a point of departure for the voice-leading rules.
 
 ### Conversion
 
-The remaining button in this row is **Convert**. This function lets you see how the current skeleton would be interpreted either by the rules that define other natures or by the rules of the same nature with a different <mark>grouping</mark> value, where possible. All elements of the UI accommodate the nature you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
+The remaining button in this row is **Convert**. This function lets you see how the current skeleton would be interpreted either by the rules that define other natures or by the rules of the same nature with a different grouping value, where possible. All elements of the UI accommodate the nature you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
 
 ## Saving skeleton seed
 

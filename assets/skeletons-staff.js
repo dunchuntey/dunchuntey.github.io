@@ -11,7 +11,7 @@
     // detune is optional. attack and length are in seconds. release (optional) makes
     // the note hold its level and fade only at the end. filter (optional) is a low-pass
     // in Hz, and level scales the loudness.
-    muted: { label: "Muted pluck", damping: 0.494, length: 1.2, level: 0.7 },
+    muted: { label: "Muted pluck", damping: 0.494, length: 1.2, level: 1 },
     // A muted plucked string: damping is how fast the string loses its tone (lower is
     // shorter), length is how long the note is rendered, level is its loudness.
     tone: { label: "Plain tone", shape: "triangle", partials: [[1, 1]], attack: 0.02, length: 1.6 },
