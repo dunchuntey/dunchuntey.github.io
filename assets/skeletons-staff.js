@@ -215,6 +215,10 @@
       "#sk-staff svg * { fill: var(--sk-ink, #AAF0BE); stroke: var(--sk-ink, #AAF0BE); }",
       "#sk-staff svg .vf-stavenote * { fill: var(--sk-note, #E1AAF0); stroke: var(--sk-note, #E1AAF0); }",
       "#sk-staff svg .sk-sel * { fill: var(--sk-sel, #FFE9A6); stroke: var(--sk-sel, #FFE9A6); }",
+      "#sk-staff svg .sk-blink * { fill: var(--sk-sel, #FFE9A6); stroke: var(--sk-sel, #FFE9A6); }",
+      "#sk-staff svg .sk-sel.sk-blink * { fill: var(--sk-note, #E1AAF0); stroke: var(--sk-note, #E1AAF0); }",
+      "#skeletons-app #sk-tab .sk-blink { color: var(--sk-sel, #FFE9A6); font-weight: bold; }",
+      "#skeletons-app #sk-tab .sk-tabsel.sk-blink { color: inherit; }",
       "#sk-staff svg .sk-hit { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }",
       "#sk-staff svg .sk-hit:hover { fill: rgba(170, 240, 190, 0.18); }",
       "#sk-play { display: flex; flex-wrap: wrap; align-items: center; position: relative; }",
@@ -372,6 +376,7 @@
       if (!element) {
         return;
       }
+      element.setAttribute("data-note", item.index);
       if (selected.indexOf(item.index) !== -1) {
         element.classList.add("sk-sel");
       }
@@ -563,7 +568,26 @@
     return master;
   }
 
+  // Notes blink (staff and tab) as the skeleton plays.
+  var blinkTimers = [];
+
+  function setBlink(index, on) {
+    var found = document.querySelectorAll("#sk-staff [data-note=\"" + index + "\"], #sk-tab [data-note=\"" + index + "\"]");
+    Array.prototype.forEach.call(found, function (element) {
+      element.classList.toggle("sk-blink", on);
+    });
+  }
+
+  function clearBlinks() {
+    blinkTimers.forEach(clearTimeout);
+    blinkTimers = [];
+    Array.prototype.forEach.call(document.querySelectorAll(".sk-blink"), function (element) {
+      element.classList.remove("sk-blink");
+    });
+  }
+
   function stopAll() {
+    clearBlinks();
     if (master) {
       master.disconnect();
       master = null;
@@ -644,9 +668,12 @@
   }
 
   function playLine() {
+    clearBlinks();
     var start = context().currentTime + 0.05;
     data.line.forEach(function (i, n) {
       sound(data.notes[i].pitch, start + n * 0.4, 0.5);
+      blinkTimers.push(setTimeout(function () { setBlink(i, true); }, 50 + n * 400));
+      blinkTimers.push(setTimeout(function () { setBlink(i, false); }, 50 + n * 400 + 300));
     });
   }
 
