@@ -36,7 +36,7 @@ summary: Unearthing skeletons, getting to know them, and exploiting them
 
 ## So you pressed the big button...
 
-A reprobate skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the **Options** button).
+A reprobate skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the *Options* button).
 
 Press notes on the staff or numbers on the tablature to select and hear (or deselect) those notes individually. Note that you can select more notes on the staff; the tab only allows you to select what would be playable on a guitar (a note per string).
 
