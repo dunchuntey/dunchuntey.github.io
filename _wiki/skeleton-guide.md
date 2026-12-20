@@ -28,9 +28,9 @@ summary: Unearthing skeletons, getting to know them, and exploiting them
 
 1. Press the largest button you can see:
 
-	1.1 Press the **Play** button to hear the skeleton, if you feel like it.
+	1.1 Press the **Play** button to hear the skeleton.
 
-3. Use the skeleton as you see fit on your instrument of choice.
+3. Use the skeleton as you see fit.
 
 ### So you pressed the big button...
 
