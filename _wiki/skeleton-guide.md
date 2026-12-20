@@ -112,7 +112,7 @@ How you'd prefer staff notation to be presented.
 
 ### Show
 
-Whether you'd like to view skeletons staff notation, tablature, or both.
+Whether you'd like to view skeletons as staff notation, tablature, or both.
 
 - Notation and tab
 - Notation only
