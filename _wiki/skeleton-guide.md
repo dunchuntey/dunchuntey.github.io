@@ -1,5 +1,5 @@
 ---
-title: Skeletons: Quickstart and Overview
+title: Skeletons - Quickstart and Overview
 category: tools
 summary: Unearthing skeletons, getting to know them, and exploiting them
 ---
