@@ -8,6 +8,8 @@ summary: Unearthing skeletons, getting to know them, and exploiting them
 
  - **[Starting quickishly](#starting-quickishly)**
 
+ - **[So you pressed the big button...](#so-you-pressed-the-big-button)**
+
  - **[Modes, triads and 7th chords, and conversion](#modes-triads-and-7th-chords-and-conversion)** 
 	 - [Modes](#modes)
 	 - [Triads & 7th Chords](#triads--7th-chords)
@@ -28,75 +30,75 @@ summary: Unearthing skeletons, getting to know them, and exploiting them
 
 1. Press the largest button you can see:
 
-	1.1 Press the **Play** button to hear the skeleton.
+	1.1 Press the *Play* button to hear the skeleton.
 
 3. Use the skeleton as you see fit.
 
-### So you pressed the big button...
+## So you pressed the big button...
 
 A reprobate skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the **Options** button).
 
 Press notes on the staff or numbers on the tablature to select and hear (or deselect) those notes individually. Note that you can select more notes on the staff; the tab only allows you to select what would be playable on a guitar (a note per string).
 
-Press the **Play chord** button to hear the combination of notes you just pressed. Hopefully you thought out which ones to press in advance. If not, and your chord is a bit avant-garde, press the **Clear selection** button.
+Press the *Play chord* button to hear the combination of notes you just pressed. Hopefully you thought out which ones to press in advance. If not, and your chord is a bit avant-garde, press the *Clear selection* button.
 
-The **Stop** button will release you from the shame of any mess you made.
+The *Stop* button will release you from the shame of any mess you made.
 
-The button that reads **Reprobate** is the nature selection menu. 
+The button that reads *Reprobate* is the nature selection menu. 
 
 The chef tends to recommend the Reprobate or Flagellant.
 
-Alternatively, you can tick the **Randomise nature** checkbox below the button you pressed at the beginning (the biggest one) to get a different nature each time you press the big button from the beginning.
+Alternatively, you can tick the *Randomise nature* checkbox below the button you pressed at the beginning (the biggest one) to get a different nature each time you press the big button from the beginning.
 
-A button most likely reading **Muted pluck**, directly to the right of the nature selection menu, is where you can choose a different sound for your skeleton to be squeezed through. You can also transpose the octave of the sound relative to the pitches shown on the staff or tab.
+A button most likely reading *Muted pluck*, directly to the right of the nature selection menu, is where you can choose a different sound for your skeleton to be squeezed through. You can also transpose the octave of the sound relative to the pitches shown on the staff or tab.
 
 ## Modes, triads and 7th chords, and conversion
 
 ### Modes
 
-Below the notation you will most likely but not always see **Modes:** followed by some anachronistic numerals. Pressing these will display the possible "[modes](https://en.wikipedia.org/wiki/Mode_(music))" of the current skeleton. All elements of the UI now accommodate the new mode.
+Below the notation you will most likely but not always see *Modes:* followed by some anachronistic numerals. Pressing these will display the possible "[modes](https://en.wikipedia.org/wiki/Mode_(music))" of the current skeleton. All elements of the UI now accommodate the new mode.
 
 ### Triads & 7th Chords
 
-Next to the modes you'll see the **Triads** and **7ths** buttons. Pressing either one while it's already active (illustrated by the pink highlight) will display the corresponding options. Pressing either one while it's not active will make it not not active and display the corresponding chords.
+Next to the modes you'll see the *Triads* and *7ths* buttons. Pressing either one while it's already active (illustrated by the pink highlight) will display the corresponding options. Pressing either one while it's not active will make it not not active and display the corresponding chords.
 
 The options for triads are:
-- **All** (major, minor, augmented, and diminished triads) or 
-- **Simple** (major and minor triads)
+- *All* (major, minor, augmented, and diminished triads) or 
+- *Simple* (major and minor triads)
 
 and:
-- **Closed** (closed position triad voicings and their inversions) or
-- **Open** (open position ["spread"] triad voicings and their inversions)[^1]
+- *Closed* (closed position triad voicings and their inversions) or
+- *Open* (open position ["spread"] triad voicings and their inversions)[^1]
 
 The options for 7th chords are:
-- **All** (major, minor, dominant, half-diminished, diminished, minor major, and augmented major 7 chords) or
-- **Simple** (major, minor, and dominant 7 chords)
+- *All* (major, minor, dominant, half-diminished, diminished, minor major, and augmented major 7 chords) or
+- *Simple* (major, minor, and dominant 7 chords)
 
 and:
-- **Closed** (closed position 7th chords and their inversions) or
-- **Open** (open position ["spread"] 7th chord voicings and their inversions) or
-- **Drop** (drop voicings and inversion drop voicings) or
+- *Closed* (closed position 7th chords and their inversions) or
+- *Open* (open position ["spread"] 7th chord voicings and their inversions) or
+- *Drop* (drop voicings and inversion drop voicings) or
 - All possible combinations of the above, as each option is mutually exclusive
 
 Opting for any of the options immediately updates the list of chords.
 
-The **small purple refresh** buttons next to both the **Triads** and **7ths** buttons will either reorder the chords for whichever view you currently have selected, or switch you to the other view and display the appropriate chords.
+The *small purple refresh* buttons next to both the *Triads* and *7ths* buttons will either reorder the chords for whichever view you currently have selected, or switch you to the other view and display the appropriate chords.
 
-The **small purple play** button to the left of the first chord name allows you to cycle through the chords, in order, with each press.
+The *small purple play* button to the left of the first chord name allows you to cycle through the chords, in order, with each press.
 
 Notice, also, if you will, that doing the immediately above or pressing on an individual chord reveals:
 - Available voicings for that chord (current is highlighted)
-- The **Reorder from here** button, which allows you to reorder the chords using the currently chosen chord and voicing as a point of departure for the voice-leading rules.
+- The *Reorder from here* button, which allows you to reorder the chords using the currently chosen chord and voicing as a point of departure for the voice-leading rules.
 
 ### Conversion
 
-The remaining button in this row is **Convert**. This function lets you see how the current skeleton would be interpreted either by the rules that define other natures or by the rules of the same nature with a different grouping value, where possible. All elements of the UI accommodate the nature you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
+The remaining button in this row is *Convert*. This function lets you see how the current skeleton would be interpreted either by the rules that define other natures or by the rules of the same nature with a different grouping value, where possible. All elements of the UI accommodate the nature you convert to, and pressing the *<-- Back to...* button above the top controls will take you back to your inital skeleton.
 
 ## Saving skeleton seed
 
-The **Open** and **Copy** buttons found directly below the **Unearth** button allow you to manually save and recall skeleton seeds:
-- Press **Copy** to copy the skeleton's unique seed to your clipboard.
-- Press **Open** to display a text field where you can paste a skeleton's seed. Press the button again to load the seed.
+The *Open* and *Copy* buttons found directly below the *Unearth* button allow you to manually save and recall skeleton seeds:
+- Press *Copy* to copy the skeleton's unique seed to your clipboard.
+- Press *Open* to display a text field where you can paste a skeleton's seed. Press the button again to load the seed.
 You can also bookmark the page when you find a skeleton you like; the seed is contained in the URL and will be recalled with the saved address.
 
 ## Options
