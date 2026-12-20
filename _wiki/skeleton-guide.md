@@ -132,4 +132,4 @@ These two variables are fundamental to determining a skeleton's overall shape, d
 
 
 
-[^1]: In this program, triads and 7th chords are only considered valid if playable on the figurative or literal guitar without betraying the bounds of the skeleton; e.g., if a necessary interval exists on the same string, it won't count towards chord construction. I thought this to be a worthwhile design choice as I personally find there to be diminishing returns in having more options. In other words: arbitrary constraints can be fun.
+[^1]: In this program, triads and 7th chords are only considered valid if playable on the figurative or literal guitar without betraying the bounds of the skeleton; e.g., if a necessary interval exists on the same string, it won't count towards chord construction. I thought this to be a worthwhile design choice as I personally find there to be diminishing returns in having more options. Arbitrary constraints can be fun.
