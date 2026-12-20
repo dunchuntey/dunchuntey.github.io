@@ -1,5 +1,5 @@
 ---
-title: An overview of the skeletons tool
+title: Skeletons: Quickstart and Overview
 category: tools
 summary: Unearthing skeletons, getting to know them, and exploiting them
 ---
@@ -16,6 +16,11 @@ summary: Unearthing skeletons, getting to know them, and exploiting them
  - **[Saving skeleton seed](#saving-skeleton-seed)**
 
  - **[Options](#options)**
+	 - [Staff](#staff)
+	 - [Show](#show)
+	 - [Symbols](#symbols)
+	 - [Start note](#start-note)
+	 - [Length and Grouping ](#length-and-grouping)
 
 ## Starting quickishly
 
@@ -119,15 +124,9 @@ Display sharps as flats or flats as sharps.
 
 The note the skeleton starts on, between E2 and A3 (Frets 0 and 17 on the low E string of a guitar in standard tuning). Chosen at random by default.
 
-#### *The following two options are chosen at random by default, but the randomisation is biased towards "sweet spot" settings:*
+### Length and Grouping 
 
-### Length
-
-A number that is then fed to the grouping rule to create the skeleton.
-
-### Grouping
-
-A value of between and including 1 and 3 that determines the skeleton's "depth". It directly refers to the number of guitar strings a pattern will span before repeating.
+These two variables are fundamental to determining a skeleton's overall shape, density, and general wieldiness. Values in one dictate the possible values in the other. They are chosen at random by default, but the randomisation is biased towards "sweet spot" settings. The chef therefore tends to recommend leaving them alone.
 
 
 
