@@ -4,31 +4,109 @@ title: wiki
 permalink: /wiki/
 ---
 <span class="wiki-page"></span>
-{%- assign articles = site.wiki | sort: "title" -%}
-{%- assign groups = articles | group_by: "category" | sort: "name" -%}
 
-{%- for group in groups -%}
-  {%- if group.name != "" -%}
-<h2>{{ group.name | downcase }}</h2>
+<p><input type="text" id="wiki-search" placeholder="search the wiki" aria-label="Search the wiki" autocomplete="off"></p>
+
+<div id="wiki-results" hidden></div>
+
+<div id="wiki-main">
+{%- assign articles = site.wiki | where: "main", true | sort: "title" -%}
+{%- if articles.size > 0 %}
 <ul>
-    {%- for article in group.items %}
+  {%- for article in articles %}
   <li><a href="{{ article.url | relative_url }}">{{ article.title | escape }}</a>{% if article.summary %} &ndash; {{ article.summary }}{% endif %}</li>
-    {%- endfor %}
+  {%- endfor %}
 </ul>
-  {%- endif -%}
-{%- endfor -%}
-
-{%- for group in groups -%}
-  {%- if group.name == "" -%}
-<h2>other</h2>
-<ul>
-    {%- for article in group.items %}
-  <li><a href="{{ article.url | relative_url }}">{{ article.title | escape }}</a>{% if article.summary %} &ndash; {{ article.summary }}{% endif %}</li>
-    {%- endfor %}
-</ul>
-  {%- endif -%}
-{%- endfor -%}
-
-{%- if articles.size == 0 -%}
+{%- else %}
 <p>Nothing here yet.</p>
-{%- endif -%}
+{%- endif %}
+</div>
+
+<script>
+(function () {
+  var box = document.getElementById("wiki-search");
+  var results = document.getElementById("wiki-results");
+  var main = document.getElementById("wiki-main");
+  var index = null;
+
+  function load(then) {
+    if (index) {
+      then();
+      return;
+    }
+    fetch("{{ '/assets/wiki-search.json' | relative_url }}")
+      .then(function (response) { return response.json(); })
+      .then(function (data) { index = data; then(); })
+      .catch(function () { show([], "The search could not be loaded."); });
+  }
+
+  function score(entry, terms) {
+    var title = entry.title.toLowerCase();
+    var summary = entry.summary.toLowerCase();
+    var text = entry.text.toLowerCase();
+    var total = 0;
+    for (var i = 0; i < terms.length; i++) {
+      var inTitle = title.indexOf(terms[i]) !== -1;
+      var inSummary = summary.indexOf(terms[i]) !== -1;
+      var inText = text.indexOf(terms[i]) !== -1;
+      if (!inTitle && !inSummary && !inText) {
+        return 0;
+      }
+      total += (inTitle ? 4 : 0) + (inSummary ? 2 : 0) + (inText ? 1 : 0);
+    }
+    return total;
+  }
+
+  function show(found, message) {
+    results.textContent = "";
+    if (!found.length) {
+      var none = document.createElement("p");
+      none.textContent = message || "No articles found.";
+      results.appendChild(none);
+    } else {
+      var list = document.createElement("ul");
+      found.forEach(function (entry) {
+        var item = document.createElement("li");
+        var link = document.createElement("a");
+        link.href = entry.url;
+        link.textContent = entry.title;
+        item.appendChild(link);
+        if (entry.summary) {
+          item.appendChild(document.createTextNode(" \u2013 " + entry.summary));
+        }
+        list.appendChild(item);
+      });
+      results.appendChild(list);
+    }
+    results.hidden = false;
+    main.hidden = true;
+  }
+
+  function search() {
+    var terms = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      results.hidden = true;
+      main.hidden = false;
+      return;
+    }
+    load(function () {
+      var found = index
+        .map(function (entry) { return { entry: entry, score: score(entry, terms) }; })
+        .filter(function (hit) { return hit.score > 0; })
+        .sort(function (a, b) {
+          return b.score - a.score || a.entry.title.localeCompare(b.entry.title);
+        })
+        .map(function (hit) { return hit.entry; });
+      show(found);
+    });
+  }
+
+  box.addEventListener("input", search);
+  box.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      box.value = "";
+      search();
+    }
+  });
+})();
+</script>

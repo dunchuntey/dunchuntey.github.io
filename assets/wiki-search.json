@@ -1,0 +1,13 @@
+---
+layout: null
+---
+[
+{%- for doc in site.wiki %}
+  {
+    "title": {{ doc.title | jsonify }},
+    "url": {{ doc.url | relative_url | jsonify }},
+    "summary": {{ doc.summary | default: "" | jsonify }},
+    "text": {{ doc.content | markdownify | strip_html | normalize_whitespace | jsonify }}
+  }{% unless forloop.last %},{% endunless %}
+{%- endfor %}
+]

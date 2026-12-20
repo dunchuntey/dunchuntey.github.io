@@ -84,3 +84,18 @@ button:hover, select:hover { border-color: #b9f0aa; }
 
 // Wiki pages (the index and the articles) get their own background.
 body:has(.wiki-page) { background-color: #26204a; }
+
+// Wiki articles: GitHub-style rules under the main headings, and small footnotes.
+.wiki-page .post-title,
+.wiki-page .post-content h1,
+.wiki-page .post-content h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid $grey-color-light;
+}
+.wiki-page .post-content .footnotes {
+  margin-top: 2.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid $grey-color-light;
+  font-size: 0.85em;
+}
+.wiki-page .post-content .footnotes ol { margin-bottom: 0; }
