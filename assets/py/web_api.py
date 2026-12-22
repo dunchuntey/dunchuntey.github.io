@@ -56,6 +56,9 @@ OFFERED = tuple(kind for kind in sk.KINDS if kind not in WITHHELD)
 inv.VARIATIONS["heretic"] = inv.skeleton_variation(
     "heretic", "Raw repetition of a physical pattern, mirrored between string groups"
 )
+inv.VARIATIONS["gnostic"] = inv.skeleton_variation(
+    "gnostic", "Exact pitch intervals repeated across string groups, mirrored between them"
+)
 
 # Which settings each kind takes.
 FIELDS = {
@@ -65,6 +68,7 @@ FIELDS = {
     "zealot": ["fret", "length"],
     "pietist": ["fret"],
     "heretic": ["fret", "grouping", "length"],
+    "gnostic": ["fret", "grouping", "length"],
     "schismatic": ["fret", "length", "string", "interval"],
 }
 
@@ -91,6 +95,10 @@ LENGTHS = {
     "heretic": {
         "2": [(2, 8)] * 18,
         "3": [(3, 11)] * 18,
+    },
+    "gnostic": {
+        "2": [(2, 8)] * 17 + [(2, 6)],
+        "3": [(3, 11)] * 17 + [(3, 10)],
     },
     "zealot": {
         "any": [(2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 10), (2, 9), (2, 9), (2, 8), (2, 7), (2, 6), (2, 6), (2, 5), (2, 4), (2, 3)],
