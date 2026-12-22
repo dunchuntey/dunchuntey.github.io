@@ -241,11 +241,17 @@ def place_heretic(skeleton, grouping, start_fret):
 def place_gnostic(skeleton, grouping, start_fret):
     """Gnostic: fret numbers for each string (low to high), as six lists.
 
-    To the heretic what the flagellant is to the reprobate: the flagellant's
-    placement (pitch intervals kept exact across the string groups), with every
-    second group mirrored as in the heretic.
+    To the heretic what the flagellant is to the reprobate: the heretic's frets
+    (every second group mirrored), then the same correction for the actual
+    tuning that turns the reprobate into the flagellant. The correction belongs
+    to the string, so it is applied after the mirroring, not before.
     """
-    return mirror_groups(place_flagellant(skeleton, grouping, start_fret), grouping)
+    frets = place_heretic(skeleton, grouping, start_fret)
+    for string, string_frets in enumerate(frets):
+        # Strings are a fourth apart in the pattern; G to B is a major third.
+        shift = OPEN_PITCHES[0] + FOURTH * string - OPEN_PITCHES[string]
+        frets[string] = [fret + shift for fret in string_frets]
+    return frets
 
 
 def mirror_groups(frets, grouping):
