@@ -1,0 +1,58 @@
+<dialog id="kofi-dialog">
+  <button type="button" id="kofi-close" aria-label="close">&times;</button>
+  <iframe id="kofiframe" data-src="https://ko-fi.com/louislaws/?hidefeed=true&amp;widget=true&amp;embed=true&amp;preview=true" title="louislaws" height="712"></iframe>
+</dialog>
+<style>
+  #kofi-dialog {
+    width: min(36rem, 94vw);
+    max-height: 92vh;
+    padding: 0.4rem;
+    border: none;
+    border-radius: 14px;
+    background: #f9f9f9;
+    overflow: auto;
+  }
+  #kofi-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+  #kofi-dialog iframe { display: block; width: 100%; border: none; }
+  #kofi-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    z-index: 1;
+    margin: 0 0 0 0.3rem;
+    padding: 0 0.5rem;
+    font: inherit;
+    font-size: 1.4rem;
+    line-height: 1.4;
+    background: #beaaf0;
+    color: #34003b;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+</style>
+<script>
+  (function () {
+    var link = document.getElementById("kofi-open");
+    var dialog = document.getElementById("kofi-dialog");
+    var frame = document.getElementById("kofiframe");
+    if (!link || !dialog || !dialog.showModal) {
+      return;   // without this, the link simply opens Ko-fi itself
+    }
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      if (!frame.getAttribute("src")) {
+        frame.setAttribute("src", frame.dataset.src);   // Ko-fi loads only when asked for
+      }
+      dialog.showModal();
+    });
+    document.getElementById("kofi-close").addEventListener("click", function () {
+      dialog.close();
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+  })();
+</script>

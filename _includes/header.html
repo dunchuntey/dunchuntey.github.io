@@ -27,11 +27,10 @@
             <a class="page-link" href="{{ my_page.url | relative_url }}">{{ my_page.title | escape }}</a>
             {%- endif -%}
           {%- endfor -%}
+          <a class="page-link" id="kofi-open" href="https://ko-fi.com/louislaws">tip</a>
         </div>
       </nav>
     {%- endif -%}
   </div>
 </header>
-{%- if page.url == "/skeletons/" -%}
-{% include kofi-bubble.html %}
-{%- endif -%}
+{% include kofi-dialog.html %}
