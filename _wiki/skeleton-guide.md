@@ -38,15 +38,13 @@ summary: Unearthing skeletons, getting to know them, and exploiting them
 
 A reprobate skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the `Options` button).
 
-Press notes on the staff or numbers on the tablature to select and hear (or deselect) those notes individually. Note that you can select more notes on the staff; the tab only allows you to select what would be playable on a guitar (a note per string).
+Press notes on the staff or numbers on the tablature to select/deselect and hear those notes individually. Note that you can select more notes on the staff; the tab only allows you to select what would technically be playable on a guitar (a note per string), not accounting for finger length and number of knuckles.
 
 Press the `Play chord` button to hear the combination of notes you just pressed. Hopefully you thought out which ones to press in advance. If not, and your chord is a bit avant-garde, press the `Clear selection` button.
 
 The `Stop` button will release you from the shame of any mess you made.
 
 The button that reads `Reprobate` is the nature selection menu. 
-
-The chef tends to recommend the Reprobate or Flagellant.
 
 Alternatively, you can tick the `Randomise nature` checkbox below the button you pressed at the beginning (the biggest one) to get a different nature each time you press the big button from the beginning.
 
@@ -56,29 +54,30 @@ A button most likely reading `Muted pluck`, directly to the right of the nature 
 
 ### Modes
 
-Below the notation you will most likely but not always see `Modes:` followed by some anachronistic numerals. Pressing these will display the possible "[modes](https://en.wikipedia.org/wiki/Mode_(music))" of the current skeleton. All elements of the UI now accommodate the new mode.
+Below the notation you will most likely but not always see `Modes:` followed by some anachronistic numerals. Pressing these will display the possible "[modes](https://en.wikipedia.org/wiki/Mode_(music))" of the current skeleton. All elements of the UI will accommodate the new mode.
 
 ### Triads & 7th Chords
 
 Next to the modes you'll see the `Triads` and  `7ths`  buttons. Pressing either one while it's already active (illustrated by the pink highlight) will display the corresponding options. Pressing either one while it's not active will make it not not active and display the corresponding chords.
 
 The options for triads are:
+-  `Closed`  (closed position triad voicings and their inversions) or
+-  `Open`  (open position ["spread"] triad voicings and their inversions)[^1]
+-  `Both`
+
+and:
 -  `All`  (major, minor, augmented, and diminished triads) or 
 -  `Simple`  (major and minor triads)
 
-and:
--  `Closed`  (closed position triad voicings and their inversions) or
--  `Open`  (open position ["spread"] triad voicings and their inversions)[^1]
-
 The options for 7th chords are:
--  `All`  (major, minor, dominant, half-diminished, diminished, minor major, and augmented major 7 chords) or
--  `Simple`  (major, minor, and dominant 7 chords)
-
-and:
 -  `Closed`  (closed position 7th chords and their inversions) or
 -  `Open`  (open position ["spread"] 7th chord voicings and their inversions) or
 -  `Drop`  (drop voicings and inversion drop voicings) or
 - All possible combinations of the above, as each option is mutually exclusive
+
+and:
+-  `All`  (major, minor, dominant, half-diminished, diminished, minor major, and augmented major 7 chords) or
+-  `Simple`  (major, minor, and dominant 7 chords)
 
 Opting for any of the options immediately updates the list of chords.
 
@@ -88,7 +87,7 @@ The *`small purple play`* button to the left of the first chord name allows you 
 
 Notice, also, if you will, that doing the immediately above or pressing on an individual chord reveals:
 - Available voicings for that chord (current is highlighted)
-- The `Reorder from here` button, which allows you to reorder the chords using the currently chosen chord and voicing as a point of departure for the voice-leading rules.
+- The `Reorder from here` button, which allows you to reorder the chords using the currently chosen chord and voicing as the point of departure for the voice-leading rules.
 
 ### Conversion
 
@@ -98,7 +97,7 @@ The remaining button in this row is `Convert`. This function lets you see how th
 
 The `Open` and `Copy` buttons found directly below the **`Unearth`** button allow you to manually save and recall skeleton seeds:
 - Press `Copy` to copy the skeleton's unique seed to your clipboard.
-- Press `Open` to display a text field where you can paste a skeleton's seed. Press the button again to load the seed.
+- Press `Open` to display a text field where you can paste a skeleton's seed. Press the button again, or press enter, to load the seed.
 You can also bookmark the page when you find a skeleton you like; the seed is contained in the URL and will be recalled with the saved address.
 
 ## Options
@@ -124,11 +123,11 @@ Display sharps as flats or flats as sharps.
 
 ### Start note
 
-The note the skeleton starts on, between E2 and A3 (Frets 0 and 17 on the low E string of a guitar in standard tuning). Chosen at random by default.
+The note the skeleton starts on, between E2 and A3 (Frets 0 and 17 on the low E string of a guitar in standard tuning). Chosen at random by default, with a slight bias towards starting below D3 (fret 10 on the low E string).
 
 ### Length and Grouping 
 
-These two variables are fundamental to determining a skeleton's overall shape, density, and general wieldiness. Values in one dictate the possible values in the other. They are chosen at random by default, but the randomisation is biased towards "sweet spot" settings. The chef therefore tends to recommend leaving them alone.
+These two variables are fundamental to determining a skeleton's overall shape, density, and general wieldiness. Values in one dictate the possible values in the other. They are chosen at random by default, but, again, the randomisation is biased towards "sweet spot" settings. The chef therefore tends to recommend leaving them alone.
 
 
 
