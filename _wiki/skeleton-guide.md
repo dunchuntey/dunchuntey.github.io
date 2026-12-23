@@ -38,7 +38,7 @@ summary: Unearthing skeletons, getting to know them, and exploiting them
 
 A reprobate skeleton will have been unearthed. You should see it represented in both staff notation and tablature (you can change this via the `Options` button).
 
-Press notes on the staff or numbers on the tablature to select/deselect and hear those notes individually. Note that you can select more notes on the staff; the tab only allows you to select what would technically be playable on a guitar (a note per string), not accounting for finger length and number of knuckles.
+Press notes on the staff or numbers on the tablature to select/deselect and hear those notes individually. Note that you can simultaneously select more notes on the staff than on the tab; the tab only allows you to select what would technically be playable on a guitar (a note per string), not accounting for finger length or number of knuckles.
 
 Press the `Play chord` button to hear the combination of notes you just pressed. Hopefully you thought out which ones to press in advance. If not, and your chord is a bit avant-garde, press the `Clear selection` button.
 
