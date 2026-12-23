@@ -99,3 +99,14 @@ body:has(.wiki-page) { background-color: #26204a; }
   font-size: 0.85em;
 }
 .wiki-page .post-content .footnotes ol { margin-bottom: 0; }
+
+.kofi-button {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  background: #beaaf0;
+  color: #34003b;
+  border-radius: 14px;
+  text-decoration: none;
+  font: inherit;
+}
+.kofi-button:hover { background: #AAF0BE; }
