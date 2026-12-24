@@ -242,7 +242,9 @@
     // the Nature button (already in the page); then Sound and Options.
     var transport = make("span", "", { className: "sk-group" });
     play.insertBefore(transport, $("sk-nature"));
-    transport.appendChild(button("Play", playLine));
+    var playButton = button("Play", playLine);
+    playButton.innerHTML = '<svg viewBox="0 0 10 10" width="0.7em" height="0.7em" aria-hidden="true" focusable="false" style="margin-right: 0.3em;"><path d="M1 0.5L9 5L1 9.5Z" fill="currentColor"/></svg>Play';
+    transport.appendChild(playButton);
     // Greyed out until notes are chosen; pressed then, it shows the prompt.
     playChordButton = button("Play chord", function () {
       if (!selected.length) {
